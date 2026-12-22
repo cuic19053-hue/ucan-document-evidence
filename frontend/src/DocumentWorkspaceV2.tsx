@@ -333,6 +333,7 @@ function DocumentWorkspaceV2() {
   }, [resolutionLog, selectedId, visibleIssues])
   const openCount = issueData.filter(issue => !handledIds.includes(issue.id)).length
   const handled = handledIds.includes(selectedIssue.id)
+  const traceStage = reportReady ? 5 : handled ? 4 : resolutionSaved ? 3 : 2
 
   const runScan = async () => {
     if (scanState === 'scanning') return
@@ -584,6 +585,21 @@ function DocumentWorkspaceV2() {
         <Metric label="发现风险" value={String(issueData.length).padStart(2, '0')} note={`${issueData.filter(issue => issue.severity === '高风险').length} 高 · ${issueData.filter(issue => issue.severity === '中风险').length} 中 · ${issueData.filter(issue => issue.severity === '低风险').length} 低`} tone="red" />
         <Metric label="待处理" value={String(openCount).padStart(2, '0')} note={`已处理 ${handledIds.length} 条`} tone="amber" />
         <Metric label="证据完整度" value="96%" note="页码级定位" tone="green" />
+      </section>
+
+      <section className="dwv2-evidence-trace" aria-label="证据链进度">
+        <div className="dwv2-trace-head"><div><span className="dwv2-section-label">EVIDENCE TRACE / 证据链</span><strong>从原文定位到复核留痕</strong></div><span className={`dwv2-trace-state ${traceStage >= 4 ? 'is-ready' : ''}`}>{traceStage >= 4 ? '人工动作已进入链路' : '当前停在页码对照'}</span></div>
+        <div className="dwv2-trace-track">{[
+          ['文件锁定', '版本 04 · 已载入'],
+          ['页码定位', `${selectedIssue.tenderPage} ↔ ${selectedIssue.responsePage}`],
+          ['条款比对', selectedIssue.clause],
+          ['人工留痕', handled ? '已处理' : '等待确认'],
+          ['报告导出', reportReady ? 'PDF 已准备' : '等待复核'],
+        ].map(([label, detail], index) => {
+          const step = index + 1
+          const state = reportReady || step < traceStage ? 'is-done' : step === traceStage ? 'is-active' : ''
+          return <div key={label} className={`dwv2-trace-step ${state}`}><span>{String(step).padStart(2, '0')}</span><div><strong>{label}</strong><small>{detail}</small></div>{step < 5 && <i />}</div>
+        })}</div>
       </section>
 
       <section className="dwv2-workbench">
