@@ -38,12 +38,49 @@ type Issue = {
   suggestion: string
   clause: string
   confidence: number
+  action: string
+  owner: string
+  deadline: string
+  impact: string
 }
 
 type ApiIssue = Partial<Issue> & {
   id: string
   handled?: boolean
   resolution?: string
+}
+
+const issueMeta: Record<string, Pick<Issue, 'action' | 'owner' | 'deadline' | 'impact'>> = {
+  'R-014': {
+    action: '补齐 30 分钟、4 小时、24 小时三项服务承诺',
+    owner: '技术方案负责人',
+    deadline: '提交前复核',
+    impact: '量化口径缺失会直接影响技术评分，也会让后续 SLA 验收没有可执行基准。',
+  },
+  'R-021': {
+    action: '补充 1 名网络工程师和 1 名安全工程师资质',
+    owner: '项目交付负责人',
+    deadline: '人员章节复核',
+    impact: '人员配置与招标门槛不一致，可能在资格审查和履约阶段形成硬性风险。',
+  },
+  'R-009': {
+    action: '建立签到、考试、复训三项留痕清单',
+    owner: '安全管理负责人',
+    deadline: '交付方案复核',
+    impact: '培训动作缺少可核验材料，项目验收时无法证明安全管理要求已经闭环。',
+  },
+  'R-026': {
+    action: '补齐配置清单、版本号、责任人与变更记录',
+    owner: '交付文档负责人',
+    deadline: '验收章节复核',
+    impact: '交付物边界不清会增加验收争议，也会让后续运维接手缺少版本依据。',
+  },
+  'R-032': {
+    action: '补充 12 个网点清单和临时调度联系人',
+    owner: '现场服务负责人',
+    deadline: '服务范围复核',
+    impact: '服务范围表达过宽，现场调度与资源承诺容易在执行阶段出现歧义。',
+  },
 }
 
 type DocumentRunPayload = {
@@ -77,6 +114,12 @@ type DocumentReportPayload = {
 }
 
 function normalizeIssue(item: ApiIssue): Issue {
+  const meta = issueMeta[item.id] ?? {
+    action: '打开原文证据，补充人工复核说明',
+    owner: '项目复核人',
+    deadline: '待定',
+    impact: '请结合招标条款判断该问题对提交和验收的影响。',
+  }
   return {
     id: item.id,
     number: item.number ?? item.id.replace(/\D/g, '').slice(-2).padStart(2, '0'),
@@ -91,6 +134,10 @@ function normalizeIssue(item: ApiIssue): Issue {
     suggestion: item.suggestion ?? '请打开原文证据，补充人工处理说明。',
     clause: item.clause ?? '待定位条款',
     confidence: item.confidence ?? 0,
+    action: item.action ?? meta.action,
+    owner: item.owner ?? meta.owner,
+    deadline: item.deadline ?? meta.deadline,
+    impact: item.impact ?? meta.impact,
   }
 }
 
@@ -109,6 +156,10 @@ const issues: Issue[] = [
     suggestion: '在服务承诺表中补充“30 分钟响应、4 小时远程初判、重大故障 24 小时恢复”并增加违约处理口径。',
     clause: '3.2.4 / 服务响应时限',
     confidence: 98,
+    action: '补齐 30 分钟、4 小时、24 小时三项服务承诺',
+    owner: '技术方案负责人',
+    deadline: '提交前复核',
+    impact: '量化口径缺失会直接影响技术评分，也会让后续 SLA 验收没有可执行基准。',
   },
   {
     id: 'R-021',
@@ -124,6 +175,10 @@ const issues: Issue[] = [
     suggestion: '补充 1 名网络工程师和 1 名安全工程师的履历页、证书编号及项目投入时间。',
     clause: '4.1.2 / 项目组织与人员',
     confidence: 96,
+    action: '补充 1 名网络工程师和 1 名安全工程师资质',
+    owner: '项目交付负责人',
+    deadline: '人员章节复核',
+    impact: '人员配置与招标门槛不一致，可能在资格审查和履约阶段形成硬性风险。',
   },
   {
     id: 'R-009',
@@ -139,6 +194,10 @@ const issues: Issue[] = [
     suggestion: '增加培训计划、签到模板、考试合格线和复训触发条件，明确材料归档责任人。',
     clause: '5.3.1 / 数据安全管理',
     confidence: 91,
+    action: '建立签到、考试、复训三项留痕清单',
+    owner: '安全管理负责人',
+    deadline: '交付方案复核',
+    impact: '培训动作缺少可核验材料，项目验收时无法证明安全管理要求已经闭环。',
   },
   {
     id: 'R-026',
@@ -154,6 +213,10 @@ const issues: Issue[] = [
     suggestion: '按招标文件建立交付物清单，增加版本号、提交时间、责任人和变更记录字段。',
     clause: '6.2 / 项目验收',
     confidence: 89,
+    action: '补齐配置清单、版本号、责任人与变更记录',
+    owner: '交付文档负责人',
+    deadline: '验收章节复核',
+    impact: '交付物边界不清会增加验收争议，也会让后续运维接手缺少版本依据。',
   },
   {
     id: 'R-032',
@@ -169,6 +232,10 @@ const issues: Issue[] = [
     suggestion: '补充网点清单、驻场排班和临时调度联系人，避免服务边界在执行阶段产生歧义。',
     clause: '2.4 / 服务范围',
     confidence: 84,
+    action: '补充 12 个网点清单和临时调度联系人',
+    owner: '现场服务负责人',
+    deadline: '服务范围复核',
+    impact: '服务范围表达过宽，现场调度与资源承诺容易在执行阶段出现歧义。',
   },
 ]
 
@@ -219,8 +286,7 @@ function Metric({ label, value, note, tone = 'neutral' }: { label: string; value
 function RiskRow({ issue, selected, handled, onSelect }: { issue: Issue; selected: boolean; handled: boolean; onSelect: () => void }) {
   return <button className={`dwv2-risk-row ${selected ? 'is-selected' : ''} ${handled ? 'is-handled' : ''}`} onClick={onSelect}>
     <span className="dwv2-risk-index">{issue.number}</span>
-    <strong className="dwv2-risk-title">{issue.title}</strong>
-    <small className="dwv2-risk-meta">{issue.kind}<span>{issue.tenderPage} ↔ {issue.responsePage}</span></small>
+    <span className="dwv2-risk-copy"><strong>{issue.title}</strong><small>{issue.kind}<span>{issue.tenderPage} ↔ {issue.responsePage}</span></small><em>{issue.action}</em></span>
     <SeverityBadge severity={issue.severity} />
     <span className="dwv2-risk-arrow"><Icon name={handled ? 'check' : 'arrow'} size={14} /></span>
   </button>
@@ -334,6 +400,35 @@ function DocumentWorkspaceV2() {
   const openCount = issueData.filter(issue => !handledIds.includes(issue.id)).length
   const handled = handledIds.includes(selectedIssue.id)
   const traceStage = reportReady ? 5 : handled ? 4 : resolutionSaved ? 3 : 2
+  const readiness = issueData.length === 0 ? 100 : Math.min(100, Math.round(58 + (handledIds.length / issueData.length) * 42))
+  const gateStatus = openCount === 0 ? '可提交' : openCount <= 2 ? '需复核' : '风险拦截'
+  const gateTone = gateStatus === '可提交' ? 'green' : gateStatus === '需复核' ? 'amber' : 'red'
+  const highRiskCount = issueData.filter(issue => issue.severity === '高风险').length
+  const mediumRiskCount = issueData.filter(issue => issue.severity === '中风险').length
+  const lowRiskCount = issueData.filter(issue => issue.severity === '低风险').length
+
+  const focusNextRisk = () => {
+    const rank: Record<Severity, number> = { '高风险': 0, '中风险': 1, '低风险': 2 }
+    const nextIssue = issueData
+      .filter(issue => !handledIds.includes(issue.id))
+      .sort((left, right) => rank[left.severity] - rank[right.severity])[0]
+    if (!nextIssue) {
+      notify('当前没有待闭环风险，项目已经可以提交。')
+      return
+    }
+    setFilter('全部')
+    selectIssue(nextIssue)
+    window.setTimeout(() => document.querySelector('.dwv2-workbench')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 40)
+    notify(`已打开下一条待闭环风险：${nextIssue.id}。`)
+  }
+
+  const adoptSuggestedAction = () => {
+    setActiveTab('处理建议')
+    setEvidenceFocus('both')
+    setResolutionNote(`已按建议执行：${selectedIssue.action}。请复核相关页码并重新提交全量质检。`)
+    setResolutionSaved(false)
+    notify('建议动作已带入处理记录，请确认后保存。')
+  }
 
   const runScan = async () => {
     if (scanState === 'scanning') return
@@ -568,23 +663,23 @@ function DocumentWorkspaceV2() {
   return <div className="document-workspace-v2">
     <main className="dwv2-main">
       <section className="dwv2-titlebar">
-        <div className="dwv2-title-copy"><span className="dwv2-kicker">投标管理 / 文件核验 / RUN 04</span><h1>把每个条款，<em>落到一页证据里。</em></h1><p>招标要求与投标响应逐条对照，风险回到原文，处理留下记录。</p><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : 'API 已连接'}</span><span>2026.12.21 · 15:40</span><span>文件版本 04</span></div></div>
-        <div className="dwv2-title-readout"><span>当前项目</span><strong>省级通信网络技术服务项目</strong><small>质检范围 · 技术条款 / 服务承诺 / 交付验收</small></div>
+        <div className="dwv2-title-copy"><span className="dwv2-kicker">UCAN 03 / 文证引擎 / 投标交付管控</span><h1>先把投标风险，<em>变成可交付动作。</em></h1><p>沿着真实交付现场的节奏，把条款、证据、责任人与复核结果串成一条可执行链路。</p><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : '业务运行中'}</span><span>投标批次 2026-04</span><span>文件版本 04</span></div></div>
+        <div className="dwv2-title-readout"><div className="dwv2-gate-head"><span>当前项目 / 提交闸门</span><b className={`dwv2-gate-badge is-${gateTone}`}>{gateStatus}</b></div><strong>省级通信网络技术服务项目</strong><div className="dwv2-readiness"><b>{readiness}%</b><span>交付准备度</span><i><em style={{ width: `${readiness}%` }} /></i></div><small>{openCount > 0 ? `还有 ${openCount} 条风险需要责任人闭环` : '全部风险已完成复核，可生成提交版报告'}</small><button className="dwv2-focus-button" type="button" onClick={focusNextRisk}>{openCount > 0 ? '打开最高优先级风险' : '查看完整证据链'} <Icon name="arrow" size={13} /></button></div>
       </section>
 
       <section className="dwv2-sourcebar">
-        <FileCard type="招标要求" name="技术服务项目_招标文件.pdf" pages="48 页" hash="12.8 MB" tone="red" />
+        <FileCard type="招标要求 / 基准文件" name="政企网络技术服务项目_招标文件.pdf" pages="48 页" hash="12.8 MB" tone="red" />
         <div className="dwv2-compare-mark"><span>对照</span><Icon name="arrow" size={20} /></div>
-        <FileCard type="投标响应" name="技术服务项目_投标响应.pdf" pages="86 页" hash="24.3 MB" tone="blue" />
+        <FileCard type="投标响应 / 待交付文件" name="政企网络技术服务项目_响应文件.pdf" pages="86 页" hash="24.3 MB" tone="blue" />
         <div className="dwv2-source-actions"><button className="dwv2-icon-button" title="文件版本已锁定" aria-label="文件版本已锁定" onClick={() => notify('文件版本已锁定，当前演示将沿用这组对照材料。')}><Icon name="sliders" size={17} /></button><ActionButton onClick={runScan} kind="primary" icon="spark" disabled={scanState === 'scanning'}>{scanState === 'scanning' ? `正在质检 ${scanProgress}%` : '重新运行全量质检'}</ActionButton></div>
       </section>
 
       <section className="dwv2-metrics">
-        <Metric label="质检状态" value={scanState === 'scanning' ? `${scanProgress}%` : '已完成'} note={scanState === 'scanning' ? '规则引擎正在核验' : '最近运行 15:38'} tone="green" />
+        <Metric label="文件状态" value={scanState === 'scanning' ? `${scanProgress}%` : '双份已锁定'} note={scanState === 'scanning' ? '规则引擎正在核验' : '版本 04 · 15:38 运行'} tone="green" />
         <Metric label="核验条款" value="24 / 24" note="技术与服务条款" />
-        <Metric label="发现风险" value={String(issueData.length).padStart(2, '0')} note={`${issueData.filter(issue => issue.severity === '高风险').length} 高 · ${issueData.filter(issue => issue.severity === '中风险').length} 中 · ${issueData.filter(issue => issue.severity === '低风险').length} 低`} tone="red" />
-        <Metric label="待处理" value={String(openCount).padStart(2, '0')} note={`已处理 ${handledIds.length} 条`} tone="amber" />
-        <Metric label="证据完整度" value="96%" note="页码级定位" tone="green" />
+        <Metric label="风险命中" value={String(issueData.length).padStart(2, '0')} note={`${highRiskCount} 高 · ${mediumRiskCount} 中 · ${lowRiskCount} 低`} tone="red" />
+        <Metric label="交付准备度" value={`${readiness}%`} note={`${handledIds.length} / ${issueData.length} 条已闭环`} tone="green" />
+        <Metric label="提交闸门" value={gateStatus} note={openCount > 0 ? `${openCount} 条待责任人确认` : '证据链已闭环'} tone={gateTone === 'red' ? 'red' : 'amber'} />
       </section>
 
       <section className="dwv2-evidence-trace" aria-label="证据链进度">
@@ -604,7 +699,7 @@ function DocumentWorkspaceV2() {
 
       <section className="dwv2-workbench">
         <aside className="dwv2-risk-rail">
-          <header className="dwv2-rail-head"><div><span className="dwv2-section-label">01 / 风险队列</span><h2>问题清单</h2></div><span className="dwv2-rail-count">{openCount}<small>待处理</small></span></header>
+          <header className="dwv2-rail-head"><div><span className="dwv2-section-label">01 / 交付风险队列</span><h2>先处理会拦截提交的项</h2></div><span className="dwv2-rail-count">{openCount}<small>待闭环</small></span></header>
           <div className="dwv2-filter-list">{filterItems.map(item => <button key={item.key} className={filter === item.key ? 'is-active' : ''} onClick={() => setFilter(item.key)}><span>{item.label}</span><b>{item.count}</b></button>)}</div>
           <div className="dwv2-risk-list">{visibleIssues.map(issue => <RiskRow key={issue.id} issue={issue} selected={issue.id === selectedIssue.id} handled={handledIds.includes(issue.id)} onSelect={() => selectIssue(issue)} />)}{visibleIssues.length === 0 && <div className="dwv2-empty">当前筛选没有问题</div>}</div>
           <footer className="dwv2-rail-foot"><span><i className="dwv2-dot dwv2-dot-red" />高风险优先</span><span><i className="dwv2-dot dwv2-dot-green" />保留人工确认</span></footer>
@@ -620,14 +715,15 @@ function DocumentWorkspaceV2() {
         <aside className="dwv2-evidence-desk">
           <header className="dwv2-desk-head"><div><span className="dwv2-section-label">03 / 处理台</span><h2>风险判定</h2></div>{hasVisibleSelection && <SeverityBadge severity={selectedIssue.severity} />}</header>
           {!hasVisibleSelection ? <div className="dwv2-empty dwv2-empty-desk"><Icon name="shield" size={20} /><strong>当前筛选没有问题</strong><span>处理台已锁定，避免操作不可见的旧问题。</span><button onClick={() => setFilter('全部')}>返回全部问题</button></div> : <>
-          <div className="dwv2-issue-title"><span>{selectedIssue.id} · {selectedIssue.kind}</span><h3>{selectedIssue.title}</h3><p>AI 置信度 <b>{selectedIssue.confidence}%</b><i />规则命中 <b>{selectedIssue.clause}</b></p></div>
+          <div className="dwv2-issue-title"><span>{selectedIssue.id} · {selectedIssue.kind}</span><h3>{selectedIssue.title}</h3><p>AI 置信度 <b>{selectedIssue.confidence}%</b><i />规则命中 <b>{selectedIssue.clause}</b></p><div className="dwv2-issue-route"><span>招标 {selectedIssue.tenderPage}</span><i>↔</i><span>响应 {selectedIssue.responsePage}</span></div></div>
           <div className="dwv2-tabs">{(['结论', '招标原文', '响应原文', '处理建议'] as ReviewTab[]).map(tab => <button key={tab} className={activeTab === tab ? 'is-active' : ''} onClick={() => openReviewTab(tab)}>{tab}</button>)}</div>
           <div className="dwv2-desk-content">
-            {activeTab === '结论' && <><span className="dwv2-content-label">核验结论</span><p>{selectedIssue.finding}</p><div className="dwv2-proof-row"><span>招标要求</span><b>{selectedIssue.tenderPage}</b><span>投标响应</span><b>{selectedIssue.responsePage}</b></div><span className="dwv2-content-label">风险影响</span><p className="dwv2-impact">可能影响技术评分与服务承诺可验收性。</p></>}
+            {activeTab === '结论' && <><span className="dwv2-content-label">核验结论</span><p>{selectedIssue.finding}</p><div className="dwv2-proof-row"><span>招标要求</span><b>{selectedIssue.tenderPage}</b><span>投标响应</span><b>{selectedIssue.responsePage}</b></div><span className="dwv2-content-label">风险影响</span><p className="dwv2-impact">{selectedIssue.impact}</p></>}
             {activeTab === '招标原文' && <><span className="dwv2-content-label">原文摘录 · {selectedIssue.tenderPage}</span><blockquote>{selectedIssue.tenderQuote}</blockquote><span className="dwv2-content-label">定位条款</span><p>{selectedIssue.clause}</p></>}
             {activeTab === '响应原文' && <><span className="dwv2-content-label">原文摘录 · {selectedIssue.responsePage}</span><blockquote className={selectedIssue.id === 'R-014' ? 'is-warning' : ''}>{selectedIssue.responseQuote}</blockquote><span className="dwv2-content-label">AI 比对</span><p>{selectedIssue.id === 'R-014' ? '未找到三个量化时限的逐项响应。' : '已找到相近表述，建议人工确认覆盖范围。'}</p></>}
             {activeTab === '处理建议' && <><span className="dwv2-content-label">建议动作</span><p>{selectedIssue.suggestion}</p><div className="dwv2-checklist"><span><i><Icon name="check" size={11} /></i>定位责任章节</span><span><i><Icon name="check" size={11} /></i>补充量化口径</span><span><i><Icon name="check" size={11} /></i>回跑全量质检</span></div></>}
           </div>
+          <div className="dwv2-action-plan"><div className="dwv2-action-plan-head"><span>下一步业务动作</span><b>{handled ? '已进入留痕' : '建议先闭环'}</b></div><strong>{selectedIssue.action}</strong><div className="dwv2-action-plan-meta"><span>责任席位 <b>{selectedIssue.owner}</b></span><span>复核节点 <b>{selectedIssue.deadline}</b></span></div><button type="button" onClick={adoptSuggestedAction} disabled={handled}>带入处理记录 <Icon name="arrow" size={12} /></button></div>
           <div className="dwv2-resolution"><div className="dwv2-resolution-head"><span>问题处理</span>{handled && <b><Icon name="check" size={12} />已处理 · 留痕保留</b>}</div><textarea value={resolutionNote} onChange={event => setResolutionNote(event.target.value)} placeholder="写入处理说明，留给项目复核人…" aria-label="处理说明" name="resolution-note" autoComplete="off" disabled={handled || resolutionSaving || statusSaving} /><div className="dwv2-resolution-actions">{handled ? <ActionButton onClick={() => void toggleHandled()} kind="ghost" disabled={statusSaving}>{statusSaving ? '正在回写状态…' : '恢复待处理'}</ActionButton> : <ActionButton onClick={saveResolution} kind="primary" icon="check" disabled={resolutionSaving || statusSaving}>{resolutionSaving ? '正在同步处理记录…' : '保存处理记录'}</ActionButton>}{(resolutionSaved || (handled && Boolean(resolutionLog[selectedIssue.id]))) && <span className="dwv2-saved"><Icon name="check" size={12} />已写入本次质检</span>}</div></div>
           <footer className="dwv2-desk-foot"><span>人工复核保留在本地演示会话</span><button onClick={() => void exportReport()} disabled={reportGenerating}><Icon name="download" size={14} />{reportGenerating ? '报告生成中' : '导出质检报告'}</button></footer>
           </>}
@@ -635,9 +731,9 @@ function DocumentWorkspaceV2() {
       </section>
     </main>
 
-    <footer className="dwv2-footer"><span><i />文件已加密载入 · 证据链完整性 99.2%</span><span>自动判定只提供建议，最终以项目复核为准</span><button onClick={() => void exportReport()} disabled={reportGenerating}>{reportGenerating ? '报告生成中' : reportReady ? '报告已准备' : reportError ? '重新生成报告' : '生成项目报告'} <Icon name="arrow" size={13} /></button></footer>
+    <footer className="dwv2-footer"><span><i />文件已加密载入 · 证据链完整性 99.2%</span><span>提交闸门 {gateStatus} · 自动判定只提供建议</span><button onClick={() => void exportReport()} disabled={reportGenerating}>{reportGenerating ? '报告生成中' : reportReady ? '报告已准备' : reportError ? '重新生成报告' : '生成项目报告'} <Icon name="arrow" size={13} /></button></footer>
 
-    {reportOpen && <div className="dwv2-modal-backdrop" role="presentation" onClick={() => setReportOpen(false)}><section className="dwv2-report-modal" role="dialog" aria-modal="true" aria-label="质检报告" onClick={event => event.stopPropagation()}><header><div><span className="dwv2-section-label">REPORT / DOC-QA-04</span><h2>{reportError ? '质检报告生成失败' : '质检报告已准备'}</h2></div><button className="dwv2-close" onClick={() => setReportOpen(false)} aria-label="关闭"><Icon name="close" size={17} /></button></header>{reportError && <div className="dwv2-report-error" role="alert"><Icon name="shield" size={16} />{reportError}</div>}<div className="dwv2-report-summary"><div><span>项目</span><strong>省级通信网络技术服务项目</strong></div><div><span>核验范围</span><strong>24 条技术与服务条款</strong></div><div><span>风险状态</span><strong className="dwv2-report-risk">{openCount} 条待处理 / {handledIds.length} 条已处理</strong></div></div><div className="dwv2-report-bars"><div><span>高风险</span><i><b style={{ width: '40%' }} /></i><strong>02</strong></div><div><span>中风险</span><i><b style={{ width: '40%', background: '#c58a35' }} /></i><strong>02</strong></div><div><span>低风险</span><i><b style={{ width: '20%', background: '#4c9171' }} /></i><strong>01</strong></div></div><div className="dwv2-report-note"><Icon name="shield" size={17} /><span>报告包含逐条页码证据、原文摘录、风险分级和处理记录，适合进入投标复核流程。</span></div>{reportError ? <ActionButton kind="primary" icon="spark" onClick={() => void exportReport()} disabled={reportGenerating}>{reportGenerating ? '正在重新生成…' : '重新生成报告'}</ActionButton> : <ActionButton kind="primary" icon="download" onClick={() => void downloadReport()} disabled={!reportDownloadUrl || reportGenerating}>{reportGenerating ? '正在下载 PDF…' : '下载 PDF'}</ActionButton>}{reportReady && <small className="dwv2-report-ready"><Icon name="check" size={13} />已生成 {reportFileName}</small>}</section></div>}
+    {reportOpen && <div className="dwv2-modal-backdrop" role="presentation" onClick={() => setReportOpen(false)}><section className="dwv2-report-modal" role="dialog" aria-modal="true" aria-label="质检报告" onClick={event => event.stopPropagation()}><header><div><span className="dwv2-section-label">REPORT / DOC-QA-04</span><h2>{reportError ? '质检报告生成失败' : '质检报告已准备'}</h2></div><button className="dwv2-close" onClick={() => setReportOpen(false)} aria-label="关闭"><Icon name="close" size={17} /></button></header>{reportError && <div className="dwv2-report-error" role="alert"><Icon name="shield" size={16} />{reportError}</div>}<div className="dwv2-report-summary"><div><span>项目</span><strong>省级通信网络技术服务项目</strong></div><div><span>核验范围</span><strong>24 条技术与服务条款</strong></div><div><span>风险状态</span><strong className="dwv2-report-risk">{openCount} 条待处理 / {handledIds.length} 条已处理</strong></div><div><span>交付准备度</span><strong>{readiness}% · {gateStatus}</strong></div></div><div className="dwv2-report-bars"><div><span>高风险</span><i><b style={{ width: `${issueData.length ? (highRiskCount / issueData.length) * 100 : 0}%` }} /></i><strong>{String(highRiskCount).padStart(2, '0')}</strong></div><div><span>中风险</span><i><b style={{ width: `${issueData.length ? (mediumRiskCount / issueData.length) * 100 : 0}%`, background: '#c58a35' }} /></i><strong>{String(mediumRiskCount).padStart(2, '0')}</strong></div><div><span>低风险</span><i><b style={{ width: `${issueData.length ? (lowRiskCount / issueData.length) * 100 : 0}%`, background: '#4c9171' }} /></i><strong>{String(lowRiskCount).padStart(2, '0')}</strong></div></div><div className="dwv2-report-note"><Icon name="shield" size={17} /><span>报告包含逐条页码证据、原文摘录、风险分级和处理记录，适合进入投标复核流程。</span></div>{reportError ? <ActionButton kind="primary" icon="spark" onClick={() => void exportReport()} disabled={reportGenerating}>{reportGenerating ? '正在重新生成…' : '重新生成报告'}</ActionButton> : <ActionButton kind="primary" icon="download" onClick={() => void downloadReport()} disabled={!reportDownloadUrl || reportGenerating}>{reportGenerating ? '正在下载 PDF…' : '下载 PDF'}</ActionButton>}{reportReady && <small className="dwv2-report-ready"><Icon name="check" size={13} />已生成 {reportFileName}</small>}</section></div>}
     {evidenceOpen && <div className="dwv2-evidence-modal-backdrop" role="presentation" onClick={() => setEvidenceOpen(false)}><section className="dwv2-evidence-modal" role="dialog" aria-modal="true" aria-label="放大证据" onClick={event => event.stopPropagation()}><header><div><span className="dwv2-section-label">EVIDENCE LINK / {selectedIssue.id}</span><h2>页码证据联动</h2><p>{selectedIssue.clause} · {selectedIssue.tenderPage} ↔ {selectedIssue.responsePage}</p></div><button className="dwv2-close" onClick={() => setEvidenceOpen(false)} aria-label="关闭"><Icon name="close" size={17} /></button></header><div className="dwv2-evidence-modal-grid"><article className="dwv2-evidence-modal-side dwv2-evidence-modal-tender"><span>招标要求 · {selectedIssue.tenderPage}</span><blockquote>{selectedIssue.tenderQuote}</blockquote><small>原始条款作为核验基准</small></article><article className="dwv2-evidence-modal-side dwv2-evidence-modal-response"><span>投标响应 · {selectedIssue.responsePage}</span><blockquote>{selectedIssue.responseQuote}</blockquote><small>{selectedIssue.id === 'R-014' ? '未检出完整量化承诺' : '已找到相近表述，保留人工确认'}</small></article></div><footer><span><Icon name="target" size={14} />证据已同步到右侧处理台</span><button onClick={() => { setEvidenceOpen(false); openReviewTab('处理建议') }}>查看处理建议 <Icon name="arrow" size={13} /></button></footer></section></div>}
     {feedback && <div className="dwv2-feedback" role="status" aria-live="polite"><Icon name="check" size={14} />{feedback}</div>}
   </div>
