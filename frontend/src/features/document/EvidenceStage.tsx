@@ -7,6 +7,8 @@ import type { Issue } from '../../store/document-store'
 type EvidenceStageProps = {
   issue: Issue | null
   onExpand: () => void
+  /** The expanded dialog renders its own title, so the stage header is hidden. */
+  hideHeader?: boolean
 }
 
 function QuoteBlock({
@@ -98,7 +100,7 @@ function TermMatrix({ issue }: { issue: Issue }) {
   )
 }
 
-export function EvidenceStage({ issue, onExpand }: EvidenceStageProps) {
+export function EvidenceStage({ issue, onExpand, hideHeader = false }: EvidenceStageProps) {
   if (!issue) {
     return (
       <div className="flex h-full items-center justify-center p-8">
@@ -111,25 +113,27 @@ export function EvidenceStage({ issue, onExpand }: EvidenceStageProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-start justify-between gap-4 border-b-[0.5px] border-slate-4 px-5 py-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <SectionLabel>{issue.clause}</SectionLabel>
-            <Badge tone={tone}>{matchStateLabel[issue.matchState]}</Badge>
-            <span className="text-[12px] text-slate-9">{issue.kind}</span>
+      {hideHeader ? null : (
+        <header className="flex items-start justify-between gap-4 border-b-[0.5px] border-slate-4 px-5 py-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <SectionLabel>{issue.clause}</SectionLabel>
+              <Badge tone={tone}>{matchStateLabel[issue.matchState]}</Badge>
+              <span className="text-[12px] text-slate-9">{issue.kind}</span>
+            </div>
+            <h2 className="mt-1.5 text-[15px] font-semibold leading-snug text-slate-12">{issue.title}</h2>
           </div>
-          <h2 className="mt-1.5 text-[15px] font-semibold leading-snug text-slate-12">{issue.title}</h2>
-        </div>
 
-        <button
-          type="button"
-          onClick={onExpand}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] border-[0.5px] border-slate-6 bg-white px-2.5 py-1 text-[12px] text-slate-11 transition-colors duration-[250ms] ease-out hover:border-slate-8 hover:bg-slate-1 hover:text-slate-12"
-        >
-          <Maximize2 size={12} strokeWidth={1.8} />
-          放大
-        </button>
-      </header>
+          <button
+            type="button"
+            onClick={onExpand}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] border-[0.5px] border-slate-6 bg-white px-2.5 py-1 text-[12px] text-slate-11 transition-colors duration-[250ms] ease-out hover:border-slate-8 hover:bg-slate-1 hover:text-slate-12"
+          >
+            <Maximize2 size={12} strokeWidth={1.8} />
+            放大
+          </button>
+        </header>
+      )}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div className="grid gap-x-5 gap-y-4 md:grid-cols-[1fr_72px_1fr]">

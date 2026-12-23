@@ -441,7 +441,7 @@ export function DocumentWorkbench() {
               </header>
 
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <EvidenceStage issue={selectedIssue} onExpand={() => undefined} />
+                <EvidenceStage issue={selectedIssue} onExpand={() => undefined} hideHeader />
               </div>
             </motion.div>
           </motion.div>
