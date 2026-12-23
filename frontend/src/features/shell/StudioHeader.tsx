@@ -12,8 +12,8 @@ export function StudioHeader({ apiReady, isWorkbench, onHome }: StudioHeaderProp
     <header className="sticky top-0 z-30 border-b-[0.5px] border-slate-6 bg-white">
       <div className="mx-auto flex h-13 w-full max-w-[1280px] items-center gap-2 px-5 sm:gap-4 sm:px-8">
         <span className="flex shrink-0 items-center gap-2 text-[13px] font-semibold text-slate-12">
-          <span className="grid h-5 w-5 place-items-center rounded-[3px] bg-red-11 text-[12px] font-semibold text-slate-1">文</span>
-          文证引擎
+          <span className="grid h-5 w-5 place-items-center rounded-[3px] bg-red-11 text-[12px] font-semibold text-slate-1">评</span>
+          多维标书评审
         </span>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-4">

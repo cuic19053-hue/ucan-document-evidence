@@ -98,8 +98,8 @@ export function Gallery({ workbenchPath, navigate }: { workbenchPath: string; na
       <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-white lg:grid-cols-[300px_minmax(0,1fr)]">
         <header className="flex flex-col items-start bg-red-11 px-6 py-7 text-red-2 sm:px-8 sm:py-8 lg:px-7">
           <p className="text-[12px] font-medium">UCAN 赛题 29</p>
-          <h1 id="gallery-title" className="mt-5 text-[34px] leading-[1.3] font-semibold tracking-tight">
-            投标文件质检
+          <h1 id="gallery-title" className="mt-5 text-[22px] leading-[1.5] font-semibold tracking-[-0.025em] sm:text-[24px]">
+            一站式多维 AI 标书评审工作台
           </h1>
           <p className="mt-4 max-w-[34ch] text-[13px] leading-7">
             上传招标文件与投标响应文件，核查条款覆盖、响应偏差与合规风险。

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const port = 4187
+const port = Number(process.env.SMOKE_PORT || 4187)
 const baseUrl = `http://127.0.0.1:${port}`
 const tempDir = await mkdtemp(join(tmpdir(), 'unicom-hackathon-runtime-'))
 const stateFile = join(tempDir, 'runtime-state.json')
