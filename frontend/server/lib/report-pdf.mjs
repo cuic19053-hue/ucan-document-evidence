@@ -116,7 +116,7 @@ export function buildReportPdf(report) {
       bufferPages: true,
       info: {
         Title: '投标文件质检报告',
-        Author: '一站式多维 AI 标书评审工作台',
+        Author: 'AI 标书全量质检工作台',
         Subject: 'UCAN 赛题 29 投标文件 AI 全量质检',
       },
     })
