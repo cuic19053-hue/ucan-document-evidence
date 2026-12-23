@@ -13,6 +13,7 @@ import './finishing-v7.css'
 import './final-v8.css'
 import './document-evidence-refinement.css'
 import './weihua-document-refresh.css'
+import './web-reframe.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

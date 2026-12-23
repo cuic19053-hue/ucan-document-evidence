@@ -315,6 +315,7 @@ function DocumentWorkspaceV2() {
   const [issueData, setIssueData] = useState<Issue[]>(issues)
   const [selectedId, setSelectedId] = useState('R-014')
   const [filter, setFilter] = useState<FilterKey>('全部')
+  const [riskQuery, setRiskQuery] = useState('')
   const [activeTab, setActiveTab] = useState<ReviewTab>('结论')
   const [handledIds, setHandledIds] = useState<string[]>(['R-032'])
   const [resolutionNote, setResolutionNote] = useState('')
@@ -346,6 +347,16 @@ function DocumentWorkspaceV2() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [evidenceOpen, reportGenerating, reportOpen])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return
+      event.preventDefault()
+      document.querySelector<HTMLInputElement>('.dwv2-risk-search input')?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const notify = (message: string) => {
     setFeedback(message)
@@ -382,12 +393,16 @@ function DocumentWorkspaceV2() {
     return () => { active = false }
   }, [])
 
-  const visibleIssues = useMemo(() => issueData.filter(issue => {
-    if (filter === '高风险') return issue.severity === '高风险'
-    if (filter === '待处理') return !handledIds.includes(issue.id)
-    if (filter === '已处理') return handledIds.includes(issue.id)
-    return true
-  }), [issueData, filter, handledIds])
+  const visibleIssues = useMemo(() => {
+    const normalizedQuery = riskQuery.trim().toLowerCase()
+    return issueData.filter(issue => {
+      if (filter === '高风险' && issue.severity !== '高风险') return false
+      if (filter === '待处理' && handledIds.includes(issue.id)) return false
+      if (filter === '已处理' && !handledIds.includes(issue.id)) return false
+      if (!normalizedQuery) return true
+      return [issue.id, issue.title, issue.kind, issue.clause, issue.action].some(value => value.toLowerCase().includes(normalizedQuery))
+    })
+  }, [issueData, filter, handledIds, riskQuery])
   const selectedIssue = visibleIssues.find(issue => issue.id === selectedId) ?? visibleIssues[0] ?? issueData[0] ?? issues[0]
   const hasVisibleSelection = visibleIssues.length > 0
   useEffect(() => {
@@ -663,7 +678,7 @@ function DocumentWorkspaceV2() {
   return <div className="document-workspace-v2">
     <main className="dwv2-main">
       <section className="dwv2-titlebar">
-        <div className="dwv2-title-copy"><span className="dwv2-kicker">UCAN 03 / 文证引擎 / 投标交付管控</span><h1>先把投标风险，<em>变成可交付动作。</em></h1><p>沿着真实交付现场的节奏，把条款、证据、责任人与复核结果串成一条可执行链路。</p><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : '业务运行中'}</span><span>投标批次 2026-04</span><span>文件版本 04</span></div></div>
+        <div className="dwv2-title-copy"><div className="dwv2-hero-index"><b>03</b><span>投标文件核验</span><small>EVIDENCE LAB / DELIVERY REVIEW</small></div><h1>让风险先在，<em>交付前暴露。</em></h1><p>把招标要求、投标响应和责任动作放在同一张工作台上，让每个结论都能回到页码、条款和复核记录。</p><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : '业务运行中'}</span><span>投标批次 2026-04</span><span>文件版本 04</span></div></div>
         <div className="dwv2-title-readout"><div className="dwv2-gate-head"><span>当前项目 / 提交闸门</span><b className={`dwv2-gate-badge is-${gateTone}`}>{gateStatus}</b></div><strong>省级通信网络技术服务项目</strong><div className="dwv2-readiness"><b>{readiness}%</b><span>交付准备度</span><i><em style={{ width: `${readiness}%` }} /></i></div><small>{openCount > 0 ? `还有 ${openCount} 条风险需要责任人闭环` : '全部风险已完成复核，可生成提交版报告'}</small><button className="dwv2-focus-button" type="button" onClick={focusNextRisk}>{openCount > 0 ? '打开最高优先级风险' : '查看完整证据链'} <Icon name="arrow" size={13} /></button></div>
       </section>
 
@@ -699,8 +714,9 @@ function DocumentWorkspaceV2() {
 
       <section className="dwv2-workbench">
         <aside className="dwv2-risk-rail">
-          <header className="dwv2-rail-head"><div><span className="dwv2-section-label">01 / 交付风险队列</span><h2>先处理会拦截提交的项</h2></div><span className="dwv2-rail-count">{openCount}<small>待闭环</small></span></header>
+          <header className="dwv2-rail-head"><div><span className="dwv2-section-label">01 / 风险队列</span><h2>先处理会拦截提交的项</h2><small className="dwv2-rail-subtitle">选择一条风险查看页码证据</small></div><span className="dwv2-rail-count">{openCount}<small>待闭环</small></span></header>
           <div className="dwv2-filter-list">{filterItems.map(item => <button key={item.key} className={filter === item.key ? 'is-active' : ''} onClick={() => setFilter(item.key)}><span>{item.label}</span><b>{item.count}</b></button>)}</div>
+          <label className="dwv2-risk-search"><Icon name="search" size={15} /><input value={riskQuery} onChange={event => setRiskQuery(event.target.value)} placeholder="搜索风险、条款或动作" aria-label="搜索风险、条款或动作" /><kbd>⌘ K</kbd></label>
           <div className="dwv2-risk-list">{visibleIssues.map(issue => <RiskRow key={issue.id} issue={issue} selected={issue.id === selectedIssue.id} handled={handledIds.includes(issue.id)} onSelect={() => selectIssue(issue)} />)}{visibleIssues.length === 0 && <div className="dwv2-empty">当前筛选没有问题</div>}</div>
           <footer className="dwv2-rail-foot"><span><i className="dwv2-dot dwv2-dot-red" />高风险优先</span><span><i className="dwv2-dot dwv2-dot-green" />保留人工确认</span></footer>
         </aside>

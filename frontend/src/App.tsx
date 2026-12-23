@@ -151,7 +151,7 @@ function BrandGuide({ work }: { work: typeof works[number] }) {
 }
 
 function StudioHeader({ work, onHome }: { work: typeof works[number]; onHome: () => void }) {
-  return <header className="studio-header"><a className="wordmark" href="/" onClick={event => { event.preventDefault(); onHome() }}><span className="wordmark-mark">联</span><span>联通<span className="wordmark-muted"> / 现场系统</span></span></a><nav className="brand-nav" aria-label="工作台导航"><a href="/" onClick={event => { event.preventDefault(); onHome() }}>服务大厅</a><span className="is-active">智能作业台</span><span>业务智能</span></nav><div className="header-divider" /><div className="header-current"><span className="header-kicker">{work.caption}</span><strong>{work.short}</strong><span className="header-slash">/</span><span>{work.title}</span></div><div className="header-actions"><RuntimeStatus /><span className="header-aide"><i />小通 AI</span><a className="header-icon" title="切换作品" aria-label="切换作品" href="/" onClick={event => { event.preventDefault(); onHome() }}><Icon name="chevron" size={16} /></a></div></header>
+  return <header className="studio-header"><a className="wordmark" href="/" onClick={event => { event.preventDefault(); onHome() }}><span className="wordmark-mark">文</span><span>文证引擎<span className="wordmark-muted"> / UCAN</span></span></a><div className="header-current"><span className="header-kicker">{work.caption}</span><strong>{work.short}</strong><span className="header-slash">/</span><span>交付前风险工作台</span></div><div className="header-actions"><RuntimeStatus /><span className="header-aide"><i />证据链已启用</span><a className="header-icon" title="返回作品展厅" aria-label="返回作品展厅" href="/" onClick={event => { event.preventDefault(); onHome() }}><Icon name="chevron" size={16} /></a></div></header>
 }
 function Gallery({ navigate }: { navigate: (path: string) => void }) {
   const [activeKey, setActiveKey] = useState<WorkKey>('time')
@@ -169,7 +169,7 @@ function App() {
   const navigate = (nextPath: string) => { window.history.pushState({}, '', nextPath); setPath(nextPath) }
   const work = works.find(item => item.path === path)
   if (!work) return <Gallery navigate={navigate} />
-  return <div className={`app-shell theme-${work.key}`}><a className="skip-link" href="#main-content">跳到主要内容</a><StudioHeader work={work} onHome={() => navigate('/')} /><PortalJourney key={work.key} work={work} /><main id="main-content" className="work-page">{work.key === 'document' && <DocumentWorkspaceV2 />}</main><footer className="demo-footer"><span><i />本地 API 驱动 · 演示数据 · 动作会写入本次会话</span><a href="/" onClick={event => { event.preventDefault(); navigate('/') }}><Icon name="arrow" size={14} />返回作品展厅</a></footer></div>
+  return <div className={`app-shell theme-${work.key}`}><a className="skip-link" href="#main-content">跳到主要内容</a><StudioHeader work={work} onHome={() => navigate('/')} /><main id="main-content" className="work-page">{work.key === 'document' && <DocumentWorkspaceV2 />}</main><footer className="demo-footer"><span><i />演示环境 · 脱敏文件 · 人工确认保留</span><a href="/" onClick={event => { event.preventDefault(); navigate('/') }}><Icon name="arrow" size={14} />返回作品展厅</a></footer></div>
 }
 
 export default App
