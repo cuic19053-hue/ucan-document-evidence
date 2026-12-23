@@ -8,7 +8,7 @@ type IconName = 'arrow' | 'clock' | 'activity' | 'shield' | 'file' | 'brain' | '
 type PortalStep = { label: string; detail: string }
 
 const works: Array<{ key: WorkKey; path: string; short: string; title: string; subtitle: string; caption: string; icon: IconName }> = [
-  { key: 'document', path: '/document-evidence', short: '标书核验', title: '投标文件核验系统', subtitle: '独立作品入口 · 可直接演示', caption: '标书核验 / AI 业务应用', icon: 'clock' },
+  { key: 'document', path: '/document-evidence', short: '标书核验', title: '投标文件 AI 全量质检场景', subtitle: 'UCAN 赛题 29 · 证据链工作台', caption: 'UCAN / 赛题 29', icon: 'clock' },
 ]
 
 const portalSteps: Record<WorkKey, PortalStep[]> = {
@@ -151,7 +151,7 @@ function BrandGuide({ work }: { work: typeof works[number] }) {
 }
 
 function StudioHeader({ work, onHome }: { work: typeof works[number]; onHome: () => void }) {
-  return <header className="studio-header"><a className="wordmark" href="/" onClick={event => { event.preventDefault(); onHome() }}><span className="wordmark-mark">文</span><span>文证引擎<span className="wordmark-muted"> / UCAN</span></span></a><div className="header-current"><span className="header-kicker">{work.caption}</span><strong>{work.short}</strong><span className="header-slash">/</span><span>交付前风险工作台</span></div><div className="header-actions"><RuntimeStatus /><span className="header-aide"><i />证据链已启用</span><a className="header-icon" title="返回作品展厅" aria-label="返回作品展厅" href="/" onClick={event => { event.preventDefault(); onHome() }}><Icon name="chevron" size={16} /></a></div></header>
+  return <header className="studio-header"><a className="wordmark" href="/" onClick={event => { event.preventDefault(); onHome() }}><span className="wordmark-mark">文</span><span>文证引擎<span className="wordmark-muted"> / UCAN</span></span></a><div className="header-event-mark"><b>UCAN</b><span>×</span><strong>中源黑客松</strong></div><div className="header-current"><span className="header-kicker">{work.caption}</span><strong>{work.short}</strong><span className="header-slash">/</span><span>交付前风险工作台</span></div><div className="header-actions"><RuntimeStatus /><span className="header-aide"><i />证据链已启用</span><a className="header-icon" title="返回作品展厅" aria-label="返回作品展厅" href="/" onClick={event => { event.preventDefault(); onHome() }}><Icon name="chevron" size={16} /></a></div></header>
 }
 function Gallery({ navigate }: { navigate: (path: string) => void }) {
   const [activeKey, setActiveKey] = useState<WorkKey>('time')

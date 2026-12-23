@@ -678,7 +678,7 @@ function DocumentWorkspaceV2() {
   return <div className="document-workspace-v2">
     <main className="dwv2-main">
       <section className="dwv2-titlebar">
-        <div className="dwv2-title-copy"><div className="dwv2-hero-index"><b>03</b><span>投标文件核验</span><small>EVIDENCE LAB / DELIVERY REVIEW</small></div><h1>让风险先在，<em>交付前暴露。</em></h1><p>把招标要求、投标响应和责任动作放在同一张工作台上，让每个结论都能回到页码、条款和复核记录。</p><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : '业务运行中'}</span><span>投标批次 2026-04</span><span>文件版本 04</span></div></div>
+        <div className="dwv2-title-copy"><div className="dwv2-hero-index"><b>29</b><span>投标文件 AI 全量质检场景</span><small>UCAN / BID DOCUMENT QA</small></div><h1>让风险先在，<em>交付前暴露。</em></h1><p>把招标要求、投标响应和责任动作放在同一张工作台上，让每个结论都能回到页码、条款和复核记录。</p><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : '业务运行中'}</span><span>UCAN 赛题 29</span><span>文件版本 04</span></div></div>
         <div className="dwv2-title-readout"><div className="dwv2-gate-head"><span>当前项目 / 提交闸门</span><b className={`dwv2-gate-badge is-${gateTone}`}>{gateStatus}</b></div><strong>省级通信网络技术服务项目</strong><div className="dwv2-readiness"><b>{readiness}%</b><span>交付准备度</span><i><em style={{ width: `${readiness}%` }} /></i></div><small>{openCount > 0 ? `还有 ${openCount} 条风险需要责任人闭环` : '全部风险已完成复核，可生成提交版报告'}</small><button className="dwv2-focus-button" type="button" onClick={focusNextRisk}>{openCount > 0 ? '打开最高优先级风险' : '查看完整证据链'} <Icon name="arrow" size={13} /></button></div>
       </section>
 

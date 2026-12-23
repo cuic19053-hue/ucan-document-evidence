@@ -61,6 +61,38 @@ body {
   color: #7e999d;
 }
 
+.theme-document .header-event-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 22px;
+  color: #7e9b9e;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.theme-document .header-event-mark b {
+  color: #f2f6f1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+
+.theme-document .header-event-mark span {
+  color: #e29683;
+  font-size: 14px;
+}
+
+.theme-document .header-event-mark strong {
+  color: #a6c2bf;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .03em;
+}
+
 .theme-document .header-current {
   display: flex;
   align-items: center;
@@ -880,6 +912,10 @@ body {
   }
 
   .theme-document .header-current {
+    display: none;
+  }
+
+  .theme-document .header-event-mark {
     display: none;
   }
 
