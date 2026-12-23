@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, FileText, Maximize2, X } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, Check, ChevronDown, FileText, ScanSearch } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Badge, Button, Mono } from '../../components/ui'
 
@@ -14,16 +14,6 @@ type Example = {
   finding: string
 }
 
-type Preview = {
-  key: string
-  label: string
-  fileLabel: string
-  page: number
-  image: string
-  pdf: string
-  excerpt: string
-}
-
 const examples: Example[] = [
   { key: 'coverage', label: '需求响应完整性', weight: 30, score: 42, checks: '服务范围、报价口径与条款覆盖', tender: '投标报价须列明分项单价、税率、报价包含项及不包含项说明。', response: '报价明细详见商务标部分，费用构成按年度列示。', finding: '到商务标核对分项单价、税率和费用范围。' },
   { key: 'technical', label: '技术方案', weight: 22, score: 44, checks: '总体架构、实施步骤与异常处理', tender: '技术方案须说明总体架构、实施步骤、关键技术与异常处理机制。', response: '技术方案基于现网网络与设备实际情况设计，涵盖平台建设与业务协同两部分。', finding: '补充实施步骤、交付节点和异常处理方案。' },
@@ -33,45 +23,54 @@ const examples: Example[] = [
   { key: 'compliance', label: '合规形式', weight: 8, score: 87, checks: '资格证明、签章与密封递交', tender: '投标文件须逐页加盖公章或加盖骑缝章，正本一份，副本四份，密封递交。', response: '投标文件正本一份、副本四份，逐页加盖公章，装订成册后密封递交。', finding: '份数一致，递交前复核实物的签章和密封。' },
 ]
 
-const previews: Preview[] = [
-  { key: 'tender-cover', label: '招标文件封面', fileLabel: '招标文件', page: 1, image: '/previews/tender-cover.png', pdf: '/previews/tender-cover.pdf', excerpt: '省级通信网络技术服务项目' },
-  { key: 'tender-service', label: '采购需求', fileLabel: '招标文件', page: 31, image: '/previews/tender-service.png', pdf: '/previews/tender-service.pdf', excerpt: '30 分钟内响应，4 小时内完成远程初判，重大故障 24 小时内恢复服务。' },
-  { key: 'response-cover', label: '投标文件封面', fileLabel: '投标响应文件', page: 1, image: '/previews/response-cover.png', pdf: '/previews/response-cover.pdf', excerpt: '省级通信网络技术服务项目投标响应' },
-  { key: 'response-service', label: '服务保障', fileLabel: '投标响应文件', page: 20, image: '/previews/response-service.png', pdf: '/previews/response-service.pdf', excerpt: '我方提供 7×24 小时技术支持服务，及时响应客户故障报修需求。' },
-]
-
-function PreviewDialog({ preview, onClose }: { preview: Preview; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
+function DocumentBook() {
   const reducedMotion = useReducedMotion()
-  useLayoutEffect(() => { if (!ref.current?.open) ref.current?.showModal() }, [])
-
   return (
-    <dialog ref={ref} aria-labelledby="preview-title" onClose={onClose} className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[880px] overflow-hidden rounded-[var(--radius-panel)] border-[0.5px] border-slate-7 bg-slate-2 text-slate-12 backdrop:bg-slate-12/45">
-      <motion.div initial={reducedMotion ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
-        <header className="flex items-center justify-between gap-3 border-b-[0.5px] border-slate-6 bg-white px-4 py-3">
-          <div className="min-w-0">
-            <h2 id="preview-title" className="truncate text-[15px] font-semibold">{preview.label}</h2>
-            <p className="mt-0.5 text-[12px] text-slate-11">{preview.fileLabel}，第 {preview.page} 页</p>
+    <div className="pointer-events-none relative mx-auto flex h-[440px] w-full max-w-[440px] items-center justify-center lg:h-[430px]">
+      <div className="absolute inset-x-10 bottom-8 h-8 rounded-full bg-slate-6 blur-xl" aria-hidden="true" />
+      <motion.div
+        animate={reducedMotion ? undefined : { rotate: [-4, 4, -4], y: [0, -6, 0] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative h-[318px] w-[228px] [perspective:1000px]"
+        aria-hidden="true"
+      >
+        <div className="absolute -top-1.5 bottom-0 -left-2 w-3 rounded-l-[3px] bg-red-12" />
+        <div className="absolute inset-y-0 -right-1.5 w-1.5 rounded-r-[2px] bg-red-11" />
+        <div className="absolute -bottom-1.5 left-0 right-[-4px] h-1.5 rounded-b-[2px] bg-red-12" />
+        <div
+          className="relative flex h-full w-full flex-col overflow-hidden rounded-[3px] border-[0.5px] border-red-12 bg-red-11 px-5 py-5 text-red-2 shadow-[12px_18px_30px_var(--color-red-12)]"
+          style={{ transform: 'rotate(-4deg) rotateY(-13deg) rotateX(3deg)', transformStyle: 'preserve-3d' }}
+        >
+          <div className="flex items-center justify-between text-[12px] font-medium text-red-3">
+            <span>UCAN 29</span>
+            <span>质检样本</span>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button asChild size="sm"><a href={preview.pdf} target="_blank" rel="noreferrer">打开 PDF</a></Button>
-            <Button autoFocus type="button" variant="ghost" size="sm" aria-label="关闭页面预览" onClick={() => ref.current?.close()}><X size={16} aria-hidden="true" /></Button>
+          <div className="mt-8 text-[24px] leading-tight font-semibold tracking-tight text-white">标书全量质检</div>
+          <div className="mt-2 text-[12px] text-red-3">六维评分与风险核验</div>
+          <div className="mt-auto space-y-2 border-t-[0.5px] border-red-7 pt-4">
+            <div className="flex items-center justify-between text-[12px] text-red-2"><span>需求响应完整性</span><Mono>42</Mono></div>
+            <div className="flex items-center justify-between text-[12px] text-red-2"><span>服务保障</span><Mono>21</Mono></div>
+            <div className="h-[0.5px] w-full bg-red-7" />
+            <div className="flex items-center justify-between text-[12px] font-semibold text-white"><span>综合评分</span><Mono>51</Mono></div>
           </div>
-        </header>
-        <div className="max-h-[calc(100dvh-6rem)] overflow-auto p-4 sm:p-6">
-          <img src={preview.image} alt={`${preview.fileLabel}，${preview.label}`} className="mx-auto block h-auto w-full max-w-[680px] border-[0.5px] border-slate-5" />
+          <div className="absolute bottom-0 right-0 h-9 w-9 bg-red-9" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }} />
         </div>
+        <div className="absolute -bottom-3 left-8 h-6 w-4 bg-red-9" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%)' }} />
       </motion.div>
-    </dialog>
+      <motion.div
+        animate={reducedMotion ? undefined : { y: [0, -5, 0], rotate: [-8, -3, -8] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+        className="absolute top-10 right-5 grid size-11 place-items-center rounded-[var(--radius-control)] border-[0.5px] border-slate-6 bg-white text-red-11"
+      >
+        <ScanSearch size={18} aria-hidden="true" />
+      </motion.div>
+    </div>
   )
 }
 
 export function Gallery({ workbenchPath, navigate }: { workbenchPath: string; navigate: (path: string) => void }) {
   const [activeKey, setActiveKey] = useState('service')
-  const [previewKey, setPreviewKey] = useState('tender-service')
-  const [expanded, setExpanded] = useState<Preview | null>(null)
   const reducedMotion = useReducedMotion()
-  const preview = previews.find(item => item.key === previewKey) ?? previews[1]
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-6 lg:px-8 lg:pt-9">
@@ -95,50 +94,26 @@ export function Gallery({ workbenchPath, navigate }: { workbenchPath: string; na
         </div>
       </header>
 
-      <section aria-labelledby="documents-title" className="mt-7 grid overflow-hidden rounded-[var(--radius-panel)] border-[0.5px] border-slate-6 bg-white sm:grid-cols-2">
-        <h2 id="documents-title" className="sr-only">待质检文件</h2>
-        {previews.filter(item => item.key.endsWith('cover')).map(item => (
-          <div key={item.key} className="flex min-w-0 items-center gap-3 border-slate-6 px-4 py-3 last:border-t-[0.5px] sm:last:border-t-0 sm:last:border-l-[0.5px]">
+      <section aria-labelledby="documents-title" className="mt-7 grid overflow-hidden rounded-[var(--radius-panel)] border-[0.5px] border-slate-6 bg-white lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0">
+          <h2 id="documents-title" className="sr-only">待质检文件</h2>
+          <div className="flex min-w-0 items-center gap-3 border-b-[0.5px] border-slate-6 px-4 py-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control)] bg-slate-3 text-slate-11"><FileText size={17} aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[13px] font-semibold">{item.fileLabel}<Badge>示例</Badge></div>
+              <div className="flex items-center gap-2 text-[13px] font-semibold">招标文件<Badge>示例</Badge></div>
               <p className="mt-0.5 truncate text-[12px] text-slate-11">省级通信网络技术服务项目</p>
             </div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setPreviewKey(item.key)} aria-pressed={previewKey === item.key}>查看封面</Button>
           </div>
-        ))}
-      </section>
-
-      <section aria-labelledby="preview-heading" className="mt-4 overflow-hidden rounded-[var(--radius-panel)] border-[0.5px] border-slate-6 bg-white">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b-[0.5px] border-slate-6 px-4 py-3 sm:px-5">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 id="preview-heading" className="text-[15px] font-semibold">标书样例</h2>
-            <p aria-live="polite" className="text-[12px] text-slate-11">{preview.fileLabel}，第 {preview.page} 页</p>
-          </div>
-          <Button type="button" size="sm" onClick={() => setExpanded(preview)}><Maximize2 size={13} aria-hidden="true" /> 放大预览</Button>
-        </header>
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="min-w-0 bg-slate-3 px-5 py-5 sm:px-8 lg:min-h-[404px]">
-            <button type="button" aria-label={`放大${preview.label}`} onClick={() => setExpanded(preview)} className="group mx-auto block w-full max-w-[560px] text-left focus-visible:outline-blue-9">
-              <motion.img key={preview.key} src={preview.image} alt={`${preview.fileLabel}，${preview.label}`} initial={reducedMotion ? false : { opacity: 0.6 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: 'easeOut' }} className="mx-auto block h-auto w-full max-w-[368px] border-[0.5px] border-slate-5 transition-opacity duration-[250ms] ease-out group-hover:opacity-95" />
-            </button>
-            <div className="mx-auto mt-3 flex max-w-[560px] items-center justify-between gap-3 text-[12px] text-slate-11">
-              <span className="truncate">{preview.label}</span>
-              <Mono>{String(preview.page).padStart(2, '0')}</Mono>
+          <div className="flex min-w-0 items-center gap-3 px-4 py-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control)] bg-slate-3 text-slate-11"><FileText size={17} aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 text-[13px] font-semibold">投标响应文件<Badge>示例</Badge></div>
+              <p className="mt-0.5 truncate text-[12px] text-slate-11">省级通信网络技术服务项目</p>
             </div>
           </div>
-          <div className="border-t-[0.5px] border-slate-6 p-4 lg:border-t-0 lg:border-l-[0.5px]">
-            <h3 className="text-[13px] font-semibold">选择页面</h3>
-            <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-1">
-              {previews.map(item => (
-                <button key={item.key} type="button" aria-pressed={previewKey === item.key} onClick={() => setPreviewKey(item.key)} className="flex min-w-0 items-center gap-2 rounded-[var(--radius-control)] border-[0.5px] border-slate-6 bg-white p-2 text-left transition-colors duration-[250ms] ease-out hover:bg-slate-2 aria-pressed:border-red-7 aria-pressed:bg-red-2">
-                  <img src={item.image} alt="" className="shrink-0 border-[0.5px] border-slate-5 object-cover object-top" style={{ width: '34px', height: '46px' }} />
-                  <span className="min-w-0"><span className="block truncate text-[12px] font-medium">{item.label}</span><span className="mt-0.5 block text-[12px] text-slate-11">第 {item.page} 页</span></span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-4 border-t-[0.5px] border-slate-5 pt-3 text-[12px] leading-6 text-slate-11">{preview.excerpt}</p>
-          </div>
+        </div>
+        <div className="border-t-[0.5px] border-slate-6 bg-slate-1 lg:border-t-0 lg:border-l-[0.5px]">
+          <DocumentBook />
         </div>
       </section>
 
@@ -152,10 +127,7 @@ export function Gallery({ workbenchPath, navigate }: { workbenchPath: string; na
             const active = item.key === activeKey
             return (
               <article key={item.key} className="border-b-[0.5px] border-slate-5 last:border-b-0">
-                <button type="button" aria-expanded={active} aria-controls={`dimension-${item.key}`} onClick={() => {
-                  setActiveKey(active ? '' : item.key)
-                  setPreviewKey(item.key === 'service' ? 'tender-service' : 'tender-cover')
-                }} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition-colors duration-[250ms] ease-out hover:bg-slate-2 sm:grid-cols-[180px_minmax(0,1fr)_auto] sm:px-5">
+                <button type="button" aria-expanded={active} aria-controls={`dimension-${item.key}`} onClick={() => setActiveKey(active ? '' : item.key)} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition-colors duration-[250ms] ease-out hover:bg-slate-2 sm:grid-cols-[180px_minmax(0,1fr)_auto] sm:px-5">
                   <span className="flex items-center gap-2 text-[13px] font-semibold"><ChevronDown size={14} className={`shrink-0 text-slate-11 transition-transform duration-[250ms] ease-out ${active ? 'rotate-180 text-red-11' : ''}`} aria-hidden="true" />{item.label}</span>
                   <span className="hidden text-[12px] text-slate-11 sm:block">{item.checks}</span>
                   <span className="flex items-baseline gap-3"><Mono className={`text-[15px] font-semibold ${item.score < 60 ? 'text-red-11' : 'text-jade-11'}`}>{item.score}</Mono><Mono className="text-[12px] text-slate-11">权重 {item.weight}%</Mono></span>
@@ -178,7 +150,6 @@ export function Gallery({ workbenchPath, navigate }: { workbenchPath: string; na
           })}
         </div>
       </section>
-      {expanded ? <PreviewDialog preview={expanded} onClose={() => setExpanded(null)} /> : null}
     </div>
   )
 }
