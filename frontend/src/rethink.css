@@ -202,46 +202,6 @@
 .training-agent-panel .training-agent-footer span, .training-agent-panel .training-agent-footer small { color: #78939a; }
 .training-agent-panel .training-agent-footer strong { color: #75d7cf; }
 
-/* DOCUMENT EVIDENCE LAB */
-.document-workspace-v2 { background: #0a151e; color: #e9f1f3; }
-.document-workspace-v2 .dwv2-main { padding-top: 38px; }
-.document-workspace-v2 .dwv2-titlebar { border-bottom-color: #294653; }
-.document-workspace-v2 .dwv2-titlebar h1 { color: #f0f6f6; }
-.document-workspace-v2 .dwv2-titlebar p { color: #91a7ad; }
-.document-workspace-v2 .dwv2-title-readout { border-left-color: #31515d; }
-.document-workspace-v2 .dwv2-title-readout span, .document-workspace-v2 .dwv2-title-readout small { color: #80989f; }
-.document-workspace-v2 .dwv2-title-readout strong { color: #e7f2f2; }
-.document-workspace-v2 .dwv2-metrics { background: #101f29; border-color: #2a4854; box-shadow: none; }
-.document-workspace-v2 .dwv2-metric { border-right-color: #2a4854; }
-.document-workspace-v2 .dwv2-metric span, .document-workspace-v2 .dwv2-metric small { color: #7f99a1; }
-.document-workspace-v2 .dwv2-metric strong { color: #e7f2f1; }
-.document-workspace-v2 .dwv2-workbench { background: #101f29; border-color: #2a4854; box-shadow: 0 20px 40px rgba(0,0,0,.2); }
-.document-workspace-v2 .dwv2-risk-sidebar { background: #0f1d26; border-right-color: #2a4854; }
-.document-workspace-v2 .dwv2-desk-head, .document-workspace-v2 .dwv2-issue-title, .document-workspace-v2 .dwv2-filter-list { border-bottom-color: #2a4854; }
-.document-workspace-v2 .dwv2-desk-head h2, .document-workspace-v2 .dwv2-issue-title h3 { color: #e9f3f3; }
-.document-workspace-v2 .dwv2-section-label, .document-workspace-v2 .dwv2-kicker { color: #6ed9d1; }
-.document-workspace-v2 .dwv2-filter-list button { color: #78919a; }
-.document-workspace-v2 .dwv2-filter-list button:hover { color: #6ed9d1; background: #17313a; }
-.document-workspace-v2 .dwv2-filter-list button.is-active { color: #ff887e; background: #38252b; }
-.document-workspace-v2 .dwv2-risk-row { color: #dbe8e8; border-bottom-color: #213c47 !important; }
-.document-workspace-v2 .dwv2-risk-row:hover { background: #142b35; }
-.document-workspace-v2 .dwv2-risk-row.is-selected { background: #183640; box-shadow: inset 3px 0 #6ed9d1; }
-.document-workspace-v2 .dwv2-risk-row strong { color: #e8f2f0; }
-.document-workspace-v2 .dwv2-risk-row small { color: #809aa1; }
-.document-workspace-v2 .dwv2-evidence-desk { background: #0f1d26; border-left-color: #2a4854; }
-.document-workspace-v2 .dwv2-issue-title > span, .document-workspace-v2 .dwv2-issue-title p { color: #7f98a0; }
-.document-workspace-v2 .dwv2-issue-title p b { color: #c3d5d6; }
-.document-workspace-v2 .dwv2-tabs { border-bottom-color: #2a4854; }
-.document-workspace-v2 .dwv2-tabs button { color: #78919a; }
-.document-workspace-v2 .dwv2-tabs button.is-active { color: #6ed9d1; }
-.document-workspace-v2 .dwv2-desk-content p { color: #b1c3c5; }
-.document-workspace-v2 .dwv2-proof-row, .document-workspace-v2 .dwv2-checklist { background: #162c35; color: #9db3b7; }
-.document-workspace-v2 .dwv2-desk-content blockquote { background: #163039; color: #c7d9d9; }
-.document-workspace-v2 .dwv2-resolution textarea { color: #d9e8e7; background: #0c1920; border-color: #31515d; }
-.document-workspace-v2 .dwv2-desk-foot { border-top-color: #2a4854; }
-.document-workspace-v2 .dwv2-desk-foot > span { color: #7d969d; }
-.document-workspace-v2 .dwv2-stage-foot { color: #7d969d; background: #0d1b24; border-top-color: #2a4854; }
-
 /* CARE DUTY DESK */
 .wellbeing-workspace { background: #0a151e; }
 .wellbeing-workspace .ww-frame { background: #0a151e; }

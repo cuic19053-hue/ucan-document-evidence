@@ -209,21 +209,6 @@
 .training-conversation-head, .training-agent-heading { padding: 13px 16px 11px; }
 .training-customer-strip { margin: 11px 14px 0; padding: 9px; }
 
-/* Evidence review */
-.document-workspace-v2 { min-height: 0; background: #eef3f1; }
-.document-workspace-v2 .dwv2-topbar {
-  height: 56px;
-  padding-inline: 22px;
-  border-top: 0;
-  border-bottom: 1px solid #d6e1df;
-}
-.document-workspace-v2 .dwv2-main { width: min(1480px, calc(100% - 48px)); padding: 24px 0 20px; }
-.document-workspace-v2 .dwv2-titlebar { padding-bottom: 19px; }
-.document-workspace-v2 .dwv2-titlebar h1 { margin: 6px 0 6px; font-size: clamp(30px, 3.2vw, 43px); }
-.document-workspace-v2 .dwv2-sourcebar { margin-top: 14px; padding: 10px; box-shadow: none; border-radius: 11px; }
-.document-workspace-v2 .dwv2-metrics { margin-top: 12px; }
-.document-workspace-v2 .dwv2-workbench { margin-top: 12px; }
-
 /* Care duty desk */
 .wellbeing-workspace { min-height: 0; background: #eef3ef; }
 .wellbeing-workspace .ww-topbar {

@@ -109,45 +109,6 @@ body {
 .time-workspace-v2 .twv2-order-title { color: var(--twv2-ink-soft); }
 .time-workspace-v2 .twv2-order-owner { color: var(--twv2-ink-soft); }
 
-/* Document evidence is a cold white review surface with cobalt proof links. */
-.document-workspace-v2 {
-  --dwv2-ink: #12243a;
-  --dwv2-muted: #728298;
-  --dwv2-line: #d7e2ec;
-  --dwv2-paper: #f8fbfd;
-  --dwv2-paper-deep: #edf3f8;
-  --dwv2-white: #ffffff;
-  --dwv2-red: #f16b63;
-  --dwv2-red-dark: #c74d51;
-  --dwv2-red-wash: #fff0ef;
-  --dwv2-blue: #3478f6;
-  --dwv2-blue-wash: #eaf3ff;
-  --dwv2-green: #21a984;
-  --dwv2-green-wash: #e8f8f2;
-  --dwv2-amber: #d69432;
-  --dwv2-amber-wash: #fff6e7;
-  --dwv2-shadow: 0 20px 48px rgba(26,53,79,.08);
-  background: #eef4f9;
-}
-.dwv2-topbar { background: #0d2134; border-bottom-color: #1d3b55; }
-.dwv2-brand-mark { color: #10243a; background: #d9f4f2; }
-.dwv2-titlebar h1, .dwv2-desk-head h2, .dwv2-issue-title h3 { color: #12243a; }
-.dwv2-titlebar h1 em { color: var(--dwv2-blue); }
-.dwv2-titlebar p { color: #718198; }
-.dwv2-sourcebar { background: #102b43; border-color: #214866; box-shadow: 0 15px 34px rgba(16,43,67,.12); }
-.dwv2-file-card { border-color: #d7e2ec; }
-.dwv2-button-primary { background: var(--dwv2-blue); }
-.dwv2-button-primary:hover:not(:disabled) { background: #255bc8; }
-.dwv2-button-secondary { background: #183b59; }
-.dwv2-button-ghost:hover:not(:disabled) { color: var(--dwv2-blue); border-color: #9bbdf4 !important; }
-.dwv2-metrics, .dwv2-workbench { background: #f8fbfd; border-color: #d0dce7; }
-.dwv2-compare-stage { background: #eaf1f7; }
-.dwv2-page { box-shadow: 0 12px 24px rgba(26,53,79,.1); }
-.dwv2-highlight { background: #eef6ff; border-color: #b4d1fb; border-left-color: var(--dwv2-blue); }
-.dwv2-page-response .dwv2-highlight { background: #f1efff; border-color: #d3cdfb; border-left-color: var(--ux-violet); }
-.dwv2-desk-content blockquote { background: #edf8f7; border-left-color: var(--dwv2-green); }
-.dwv2-desk-content blockquote.is-warning { background: var(--dwv2-red-wash); border-left-color: var(--dwv2-red); }
-
 /* Training uses a restrained indigo signal against a clear paper work surface. */
 .training-workspace {
   --tw-ink: #12243a;

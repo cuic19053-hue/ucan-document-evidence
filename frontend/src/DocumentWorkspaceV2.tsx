@@ -44,6 +44,87 @@ type Issue = {
   impact: string
 }
 
+type ResponsePoint = {
+  label: string
+  covered: boolean
+  note: string
+}
+
+type PageDetail = {
+  requirementPoints: string[]
+  responsePoints: ResponsePoint[]
+}
+
+const pageDetail: Record<string, PageDetail> = {
+  'R-014': {
+    requirementPoints: [
+      '故障报修后 30 分钟内响应',
+      '4 小时内完成远程初判',
+      '重大故障 24 小时内恢复服务',
+      '约定未达标的违约处理口径',
+    ],
+    responsePoints: [
+      { label: '7×24 小时技术支持', covered: true, note: '已响应' },
+      { label: '30 分钟响应承诺', covered: false, note: '未检出' },
+      { label: '4 小时远程初判', covered: false, note: '未检出' },
+      { label: '24 小时恢复服务', covered: false, note: '未检出' },
+    ],
+  },
+  'R-021': {
+    requirementPoints: [
+      '项目经理 1 名',
+      '网络工程师 2 名',
+      '安全工程师 1 名',
+      '全部人员提供有效资质证明',
+    ],
+    responsePoints: [
+      { label: '项目经理 1 名', covered: true, note: '已响应' },
+      { label: '网络工程师 2 名', covered: false, note: '少 1 名' },
+      { label: '安全工程师 1 名', covered: false, note: '未检出' },
+      { label: '资质证书编号', covered: false, note: '未检出' },
+    ],
+  },
+  'R-009': {
+    requirementPoints: [
+      '项目启动后 10 个工作日内完成全员培训',
+      '留存签到记录',
+      '留存考试记录',
+      '留存复训记录',
+    ],
+    responsePoints: [
+      { label: '数据安全宣贯', covered: true, note: '已响应' },
+      { label: '签到记录', covered: false, note: '未检出' },
+      { label: '考试记录', covered: false, note: '未检出' },
+      { label: '复训记录', covered: false, note: '未检出' },
+    ],
+  },
+  'R-026': {
+    requirementPoints: [
+      '提交配置清单',
+      '提交测试报告',
+      '提交运维手册',
+      '交付物标明版本号',
+    ],
+    responsePoints: [
+      { label: '测试报告', covered: true, note: '已响应' },
+      { label: '运维手册', covered: true, note: '已响应' },
+      { label: '配置清单', covered: false, note: '未检出' },
+      { label: '版本号与变更记录', covered: false, note: '未检出' },
+    ],
+  },
+  'R-032': {
+    requirementPoints: [
+      '覆盖郑州主城区 12 个营业网点',
+      '支持省内临时调度',
+    ],
+    responsePoints: [
+      { label: '省内现场支持', covered: true, note: '已响应' },
+      { label: '12 个网点清单', covered: false, note: '未检出' },
+      { label: '临时调度联系人', covered: false, note: '未检出' },
+    ],
+  },
+}
+
 type ApiIssue = Partial<Issue> & {
   id: string
   handled?: boolean
@@ -297,6 +378,10 @@ function DocumentPage({ issue, side, emphasized, onFocus }: { issue: Issue; side
   const page = isTender ? issue.tenderPage : issue.responsePage
   const quote = isTender ? issue.tenderQuote : issue.responseQuote
   const missing = issue.id === 'R-014' && !isTender
+  const detail = pageDetail[issue.id]
+  const checklist = isTender
+    ? detail?.requirementPoints.map(item => ({ label: item, covered: true, note: '招标要求' })) ?? []
+    : detail?.responsePoints ?? []
   return <article className={`dwv2-page dwv2-page-${side} ${emphasized ? 'is-emphasized' : ''}`} role="button" tabIndex={0} aria-label={`打开${isTender ? '招标要求' : '投标响应'}原文证据`} onClick={onFocus} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') onFocus() }}>
     <header className="dwv2-page-head"><div><span>{isTender ? '招标要求' : '投标响应'}</span><strong>{isTender ? '原始条款' : '响应内容'}</strong></div><b>{page} / {isTender ? '48' : '86'}</b></header>
     <div className="dwv2-page-body">
@@ -305,7 +390,16 @@ function DocumentPage({ issue, side, emphasized, onFocus }: { issue: Issue; side
       <p className="dwv2-paper-title">{isTender ? '三、服务要求' : '五、服务实施方案'}</p>
       <div className="dwv2-paper-lines"><i /><i /><i /></div>
       <div className={`dwv2-highlight ${missing ? 'is-missing' : ''}`}><span>{missing ? '未检出对应响应' : 'AI 定位片段'}</span><p>{missing ? '在投标响应文件中未发现对应的量化承诺。' : quote}</p><em>{missing ? '需补充' : '匹配度 ' + issue.confidence + '%'}</em></div>
-      <div className="dwv2-paper-lines dwv2-paper-lines-bottom"><i /><i /><i /><i /></div>
+      <div className="dwv2-page-checklist">
+        <span className="dwv2-page-checklist-head">{isTender ? '招标要求拆解' : '响应覆盖核对'}</span>
+        {checklist.map(item => <div key={item.label} className={item.covered ? 'is-covered' : 'is-missing'}><i>{item.covered ? '✓' : '!'}</i><span>{item.label}</span><em>{item.note}</em></div>)}
+      </div>
+      <dl className="dwv2-page-facts">
+        <div><dt>定位条款</dt><dd>{issue.clause}</dd></div>
+        <div><dt>风险类型</dt><dd>{issue.kind}</dd></div>
+        <div><dt>{isTender ? '基准文件' : '待交付文件'}</dt><dd>{isTender ? '政企网络技术服务项目_招标文件.pdf' : '政企网络技术服务项目_响应文件.pdf'}</dd></div>
+      </dl>
+      <div className="dwv2-paper-lines dwv2-paper-lines-bottom"><i /><i /><i /></div>
       <footer className="dwv2-page-foot"><span>{isTender ? '招标文件' : '投标响应文件'} · 保密</span><b>{page}</b></footer>
     </div>
   </article>
@@ -709,8 +803,8 @@ function DocumentWorkspaceV2() {
   return <div className="document-workspace-v2">
     <main className="dwv2-main">
       <section className="dwv2-titlebar">
-        <div className="dwv2-title-copy"><div className="dwv2-hero-index"><b>29</b><span>投标文件 AI 全量质检场景</span><small>UCAN / BID DOCUMENT QA</small></div><h1>让风险先在，<em>交付前暴露。</em></h1><p>把招标要求、投标响应和责任动作放在同一张工作台上，让每个结论都能回到页码、条款和复核记录。</p><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : '业务运行中'}</span><span>UCAN 赛题 29</span><span>文件版本 04</span></div></div>
-        <div className="dwv2-title-readout"><div className="dwv2-gate-head"><span>当前项目 / 提交闸门</span><b className={`dwv2-gate-badge is-${gateTone}`}>{gateStatus}</b></div><strong>省级通信网络技术服务项目</strong><div className="dwv2-readiness"><b>{readiness}%</b><span>交付准备度</span><i><em style={{ width: `${readiness}%` }} /></i></div><small>{openCount > 0 ? `还有 ${openCount} 条风险需要责任人闭环` : '全部风险已完成复核，可生成提交版报告'}</small><button className="dwv2-focus-button" type="button" onClick={focusNextRisk}>{openCount > 0 ? '打开最高优先级风险' : '查看完整证据链'} <Icon name="arrow" size={13} /></button></div>
+        <div className="dwv2-title-copy"><div className="dwv2-hero-index"><b>29</b><span>投标文件 AI 全量质检</span></div><h1>省级通信网络技术服务项目</h1><div className="dwv2-context-line"><span className={`dwv2-live ${apiError ? 'is-error' : ''}`}><i />{apiLoading ? 'API 同步中' : apiError ? 'API 失败 · 本地会话' : '业务运行中'}</span><span>UCAN 赛题 29</span><span>文件版本 04</span></div></div>
+        <div className="dwv2-title-readout"><div className="dwv2-gate-head"><span>提交闸门</span><b className={`dwv2-gate-badge is-${gateTone}`}>{gateStatus}</b></div><div className="dwv2-readiness"><b>{readiness}%</b><span>交付准备度</span><i><em style={{ width: `${readiness}%` }} /></i></div><small>{openCount > 0 ? `还有 ${openCount} 条风险需要责任人闭环` : '全部风险已完成复核，可生成提交版报告'}</small><button className="dwv2-focus-button" type="button" onClick={focusNextRisk}>{openCount > 0 ? '打开最高优先级风险' : '查看完整证据链'} <Icon name="arrow" size={13} /></button></div>
       </section>
 
       <section className="dwv2-sourcebar">

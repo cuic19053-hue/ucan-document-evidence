@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 
 :root {
   --p-chassis: #0b1514;
@@ -415,60 +415,6 @@ button, a { -webkit-font-smoothing: antialiased; }
 .training-agent-footer { border-top-color: rgba(221,240,226,.17); }
 .training-agent-footer span, .training-agent-footer small { color: #9eb4a7; }
 .training-agent-footer strong { color: #c77954; }
-
-/* Document workbench */
-.document-workspace-v2 {
-  background: #e0e2da;
-  color: #192722;
-  background-image:
-    linear-gradient(rgba(38, 60, 53, .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(38, 60, 53, .035) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-.dwv2-topbar {
-  min-height: 66px;
-  background: #182925;
-  border-bottom-color: #2f5048;
-  box-shadow: 0 4px 0 rgba(198,107,72,.22);
-}
-.dwv2-brand-mark { border-radius: 0; background: #dfe9df; color: #19332c; box-shadow: 3px 3px 0 #c77954; }
-.dwv2-live { color: #a6d1b7; }
-.dwv2-workbench { border-color: #9daea3; background: #d3d8d0; box-shadow: 7px 7px 0 rgba(30,55,46,.12); }
-.dwv2-risk-list {
-  background: #1b2b27;
-  border-right-color: #3f5a50;
-  color: #eff4ed;
-}
-.dwv2-rail-head, .dwv2-rail-foot { border-color: rgba(223,238,223,.16); }
-.dwv2-risk-row { color: #d8e4da; border-bottom-color: rgba(223,238,223,.12); }
-.dwv2-risk-row:hover, .dwv2-risk-row.is-selected { background: #28453d; }
-.dwv2-risk-row.is-selected { box-shadow: inset 4px 0 #c77954; }
-.dwv2-risk-copy strong { color: #edf2eb; }
-.dwv2-risk-copy small { color: #a7b7ab; }
-.dwv2-evidence-desk { background: #dfe2da; }
-.dwv2-desk-head, .dwv2-desk-foot { border-color: #aab8ad; }
-.dwv2-page-pair { background: transparent; }
-.dwv2-page {
-  border-color: #aeb8ae;
-  background: #fbfaf4;
-  box-shadow: 6px 6px 0 rgba(52,71,60,.13);
-}
-.dwv2-page.is-emphasized { box-shadow: 0 0 0 2px #c77954, 7px 7px 0 rgba(52,71,60,.13); }
-.dwv2-paper-rule { background: #c77954; }
-.dwv2-sourcebar { background: #233f38; color: #eaf2e9; }
-.dwv2-resolution {
-  background: #182b26;
-  border-left-color: #c77954;
-}
-.dwv2-resolution-head h2, .dwv2-resolution p, .dwv2-resolution label { color: #edf3eb; }
-.dwv2-resolution textarea { border-color: #547267; background: #f4f7f1; color: #1d2c27; border-radius: 0; }
-.dwv2-button-primary { background: #b9573c; box-shadow: 3px 3px 0 rgba(199,121,84,.22); }
-.dwv2-report-modal {
-  border-radius: 0;
-  border-color: #526e62;
-  background: #f2f4ed;
-  box-shadow: 10px 10px 0 rgba(21,47,39,.2);
-}
 
 /* Care duty */
 .wellbeing-workspace {
