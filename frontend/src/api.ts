@@ -45,6 +45,55 @@ export function apiPost<T>(path: string, body?: unknown) {
   })
 }
 
+export async function apiUpload<T>(path: string, file: File, extra?: Record<string, unknown>) {
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), 120000)
+  try {
+    const base64 = await fileToBase64(file)
+    const response = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fileName: file.name,
+        mimeType: file.type,
+        content: base64,
+        ...extra,
+      }),
+      signal: controller.signal,
+    })
+    if (!response.ok) {
+      const message = await response.text().catch(() => '')
+      let detail = ''
+      try {
+        const payload = JSON.parse(message) as { data?: { error?: string }; error?: string }
+        detail = payload.data?.error || payload.error || ''
+      } catch { /* keep raw response */ }
+      throw new Error(detail || message || `API ${response.status}`)
+    }
+    const payload = await response.json() as ApiResponse<T> | T
+    return typeof payload === 'object' && payload !== null && 'data' in payload
+      ? (payload as ApiResponse<T>).data
+      : payload as T
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw new Error('文件解析超时，请检查文件大小后重试')
+    throw error
+  } finally {
+    window.clearTimeout(timeoutId)
+  }
+}
+
+function fileToBase64(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('文件读取失败，请重新选择文件'))
+    reader.onload = () => {
+      const result = String(reader.result || '')
+      resolve(result.includes(',') ? result.slice(result.indexOf(',') + 1) : result)
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
 export function apiPut<T>(path: string, body?: unknown) {
   return request<T>(path, {
     method: 'PUT',

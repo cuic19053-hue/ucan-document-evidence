@@ -87,21 +87,64 @@ try {
     if (closed.supervision.status !== 'completed' || closed.audit.length < 2) throw new Error('supervision audit trail incomplete')
   })
 
+  await check('document review scores the bundled sample', async () => {
+    const run = await request('/api/document-qa/runs/run-04')
+    if (!run.issues.length) throw new Error('sample documents produced no findings')
+    if (run.dimensions.length !== 6) throw new Error(`expected 6 scoring dimensions, got ${run.dimensions.length}`)
+    if (run.summary.rules !== 10) throw new Error(`expected 10 evaluated clauses, got ${run.summary.rules}`)
+    if (run.summary.passed + run.summary.issues !== run.summary.rules) throw new Error('passed and open findings do not add up to the clause count')
+    if (run.overall < 0 || run.overall > 100) throw new Error('overall score is out of range')
+    const issue = run.issues[0]
+    if (!issue.id || !issue.tenderQuote || !issue.finding || !issue.owner) throw new Error('finding is missing a field the workbench depends on')
+    if (!Array.isArray(issue.missingTerms)) throw new Error('finding does not expose term verification results')
+  })
+
   await check('document review writes a resolution', async () => {
-    await request('/api/document-qa/issues/R-014/resolution', { method: 'POST', body: JSON.stringify({ note: 'smoke test resolution' }) })
+    const before = await request('/api/document-qa/runs/run-04')
+    const target = before.issues.find(item => !item.handled)
+    if (!target) throw new Error('no open finding available for the resolution check')
+    await request(`/api/document-qa/issues/${target.id}/resolution`, { method: 'POST', body: JSON.stringify({ note: 'smoke test resolution' }) })
     const rescanned = await request('/api/document-qa/runs/run-04/scan', { method: 'POST' })
-    const rescannedIssue = rescanned.issues.find(item => item.id === 'R-014')
+    const rescannedIssue = rescanned.issues.find(item => item.id === target.id)
     if (!rescannedIssue?.handled || rescannedIssue.resolution !== 'smoke test resolution') throw new Error('full scan lost the handled state')
     const run = await request('/api/document-qa/runs/run-04')
-    const issue = run.issues.find(item => item.id === 'R-014')
+    const issue = run.issues.find(item => item.id === target.id)
     if (!issue?.handled || issue.resolution !== 'smoke test resolution') throw new Error('document resolution was not persisted in runtime state')
+    const reopened = await request(`/api/document-qa/issues/${target.id}/status`, { method: 'POST', body: JSON.stringify({ handled: false }) })
+    const openBefore = before.issues.filter(item => !item.handled).length
+    if (reopened.issue.handled || reopened.openCount !== openBefore) throw new Error('document status toggle was not persisted')
+  })
+
+  await check('uploaded documents are parsed and rescored', async () => {
+    const tender = Buffer.from('招标文件正文\n\n项目组至少配置项目经理 1 名、网络工程师 2 名、安全工程师 1 名，均须提供有效资质证明。\n故障报修后 30 分钟内响应，4 小时内完成远程初判，重大故障 24 小时内恢复服务。\n投标保证金、营业执照副本须随投标文件一并提交。', 'utf8').toString('base64')
+    const response = Buffer.from('投标响应文件正文\n\n我方提供 7×24 小时技术支持服务，及时响应客户故障报修需求。\n项目团队由项目经理 1 名、网络工程师 1 名及现场支持人员 2 名组成。', 'utf8').toString('base64')
+    const uploaded = await request('/api/document-qa/runs/run-04/upload', {
+      method: 'POST',
+      body: JSON.stringify({ kind: 'tender', fileName: 'smoke-tender.txt', mimeType: 'text/plain', content: tender }),
+    })
+    if (uploaded.files.tender?.fileName !== 'smoke-tender.txt') throw new Error('uploaded file metadata was not recorded')
+    if (!uploaded.files.tender.pageCount) throw new Error('uploaded file produced no pages')
+    const withResponse = await request('/api/document-qa/runs/run-04/upload', {
+      method: 'POST',
+      body: JSON.stringify({ kind: 'response', fileName: 'smoke-response.txt', mimeType: 'text/plain', content: response }),
+    })
+    if (!withResponse.issues.length) throw new Error('uploaded documents produced no findings')
+    if (withResponse.summary.tenderChars <= 0 || withResponse.summary.responseChars <= 0) throw new Error('uploaded text was not extracted')
+    const reset = await request('/api/document-qa/runs/run-04/reset', { method: 'POST' })
+    if (!reset.files.sample) throw new Error('reset did not restore the bundled sample')
+  })
+
+  await check('document report renders a valid PDF', async () => {
     const report = await request('/api/document-qa/runs/run-04/report', { method: 'POST' })
-    if (report.status !== 'ready' || !report.fileName || report.summary.total !== 24 || report.summary.riskSamples !== 5) throw new Error('document report summary is inconsistent')
+    if (report.status !== 'ready' || !report.fileName) throw new Error('document report summary is inconsistent')
+    if (report.summary.rules !== 10) throw new Error('report does not carry the clause count')
+    if (report.issues.length !== report.summary.rules - report.summary.passed) throw new Error('report finding count does not match the summary')
     const pdfResponse = await fetch(`${baseUrl}${report.downloadUrl}`)
     const pdfBytes = Buffer.from(await pdfResponse.arrayBuffer())
-    if (!pdfResponse.ok || !pdfResponse.headers.get('content-type')?.includes('application/pdf') || !pdfBytes.subarray(0, 8).toString().startsWith('%PDF-1.4') || !pdfBytes.toString('binary').includes('%%EOF')) throw new Error('generated report is not a valid downloadable PDF')
-    const reopened = await request('/api/document-qa/issues/R-014/status', { method: 'POST', body: JSON.stringify({ handled: false }) })
-    if (reopened.issue.handled || reopened.openCount !== 4) throw new Error('document status toggle was not persisted')
+    if (!pdfResponse.ok || !pdfResponse.headers.get('content-type')?.includes('application/pdf')) throw new Error('report download did not return a PDF')
+    if (!pdfBytes.subarray(0, 5).toString().startsWith('%PDF-')) throw new Error('generated report is not a PDF')
+    if (!pdfBytes.toString('binary').includes('%%EOF')) throw new Error('generated report is truncated')
+    if (!pdfBytes.toString('binary').includes('ArialUnicodeMS')) throw new Error('report is missing a CJK capable font')
   })
 
   await check('care-duty resource and confirmation are recorded', async () => {
@@ -125,7 +168,8 @@ try {
     const order = await request('/api/work-orders/KDW-260121-018')
     if (order.supervision?.status !== 'completed' || order.audit.length < 2) throw new Error('SLA supervision was not restored after restart')
     const documentRun = await request('/api/document-qa/runs/run-04')
-    if (documentRun.issues.some(item => item.id === 'R-014' && item.handled)) throw new Error('document toggle state was not restored after restart')
+    if (!documentRun.issues.length) throw new Error('document findings were not restored after restart')
+    if (documentRun.issues.some(item => item.handled)) throw new Error('document toggle state was not restored after restart')
     const signals = await request('/api/wellbeing/signals?groupId=delivery-east')
     if (!signals.find(item => item.id === 'signal-021')?.handled) throw new Error('care-duty audit state was not restored after restart')
   })

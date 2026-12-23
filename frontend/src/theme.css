@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens.
+ *
+ * Colors come from Radix UI Colors. Every scale is used as a semantic role:
+ * slate carries surface and text, the four accent scales carry signal state.
+ * There is no fifth accent, so a colored element always means something.
+ */
+@theme {
+  --font-sans: 'Inter Variable', 'Noto Sans SC Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+
+  --color-slate-1: #fcfcfd;
+  --color-slate-2: #f9f9fb;
+  --color-slate-3: #f0f0f3;
+  --color-slate-4: #e8e8ec;
+  --color-slate-5: #e0e1e6;
+  --color-slate-6: #d9d9e0;
+  --color-slate-7: #cdced6;
+  --color-slate-8: #b9bbc6;
+  --color-slate-9: #8b8d98;
+  --color-slate-10: #80838d;
+  --color-slate-11: #60646c;
+  --color-slate-12: #1c2024;
+
+  --color-red-2: #fff7f7;
+  --color-red-3: #feebec;
+  --color-red-7: #f4a9aa;
+  --color-red-9: #e5484d;
+  --color-red-10: #dc3e42;
+  --color-red-11: #ce2c31;
+  --color-red-12: #641723;
+
+  --color-amber-2: #fefbe9;
+  --color-amber-3: #fff7c2;
+  --color-amber-9: #ffc53d;
+  --color-amber-10: #ffba18;
+  --color-amber-11: #ab6400;
+  --color-amber-12: #4f3422;
+
+  --color-jade-2: #f4fbf7;
+  --color-jade-3: #e6f7ed;
+  --color-jade-9: #29a383;
+  --color-jade-10: #26997b;
+  --color-jade-11: #208368;
+  --color-jade-12: #1d3b31;
+
+  --color-blue-2: #f4faff;
+  --color-blue-3: #e6f4fe;
+  --color-blue-9: #0090ff;
+  --color-blue-10: #0588f0;
+  --color-blue-11: #0d74ce;
+  --color-blue-12: #113264;
+
+  --radius-row: 3px;
+  --radius-control: 4px;
+  --radius-panel: 6px;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  ::selection {
+    background: var(--color-blue-3);
+    color: var(--color-blue-12);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-blue-9);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label-caps {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--color-slate-9);
+  }
+
+  /* Optical alignment: the hairline rule sits between two text baselines. */
+  .hairline {
+    background: var(--color-slate-4);
+  }
+}
+
+/*
+ * The document route owns its own surface. Scoping the surface rules to a
+ * wrapper class keeps them from leaking into any other route that shares
+ * the same stylesheet.
+ */
+@layer components {
+  .theme-document {
+    min-height: 100vh;
+    background: var(--color-slate-2);
+    color: var(--color-slate-12);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.55;
+    font-feature-settings: 'cv05' 1, 'ss03' 1;
+  }
+}
+
+/*
+ * The skip link stays off screen until a keyboard user tabs into it.
+ */
+@layer base {
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .skip-link:focus {
+    left: 16px;
+    top: 12px;
+    z-index: 60;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: var(--color-slate-12);
+    color: var(--color-slate-1);
+    font-size: 13px;
+  }
+}

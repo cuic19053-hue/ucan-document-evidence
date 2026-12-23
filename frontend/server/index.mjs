@@ -3,6 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import { resolve } from 'node:path'
 import { URL, pathToFileURL } from 'node:url'
+import { extractDocument } from './lib/extract.mjs'
+import { reviewDocuments, DIMENSIONS } from './lib/review.mjs'
+import { SAMPLE_DOCUMENTS } from './lib/sample.mjs'
+import { buildReportPdf } from './lib/report-pdf.mjs'
 
 const port = Number(process.env.PORT || 4174)
 const startedAt = new Date().toISOString()
@@ -37,14 +41,87 @@ const trainingScenarios = {
 }
 const trainingSessions = new Map()
 
-const documentIssues = [
-  { id: 'R-014', number: '01', title: 'SLA 响应时限缺少量化承诺', kind: '关键条款缺失', severity: '高风险', tenderPage: 'p.14', responsePage: 'p.31', tenderQuote: '故障报修后 30 分钟内响应，4 小时内完成远程初判，重大故障 24 小时内恢复服务。', responseQuote: '我方提供 7×24 小时技术支持服务，及时响应客户故障报修需求。', finding: '响应文件保留了服务时间范围，却没有逐项承诺 30 分钟、4 小时和 24 小时三个可验收指标。', suggestion: '在服务承诺表中补充“30 分钟响应、4 小时远程初判、重大故障 24 小时恢复”并增加违约处理口径。', clause: '3.2.4 / 服务响应时限', confidence: 98, action: '补齐 30 分钟、4 小时、24 小时三项服务承诺', owner: '技术方案负责人', deadline: '提交前复核', impact: '量化口径缺失会直接影响技术评分，也会让后续 SLA 验收没有可执行基准。' },
-  { id: 'R-021', number: '02', title: '项目团队配置与招标要求不一致', kind: '人员配置偏差', severity: '高风险', tenderPage: 'p.22', responsePage: 'p.48', tenderQuote: '项目组至少配置项目经理 1 名、网络工程师 2 名、安全工程师 1 名，均须提供有效资质。', responseQuote: '项目团队由项目经理 1 名、网络工程师 1 名及现场支持人员 2 名组成。', finding: '响应文件中网络工程师数量少 1 名，且未呈现安全工程师角色与资质证明。', suggestion: '补充 1 名网络工程师和 1 名安全工程师的履历页、证书编号及项目投入时间。', clause: '4.1.2 / 项目组织与人员', confidence: 96, action: '补充 1 名网络工程师和 1 名安全工程师资质', owner: '项目交付负责人', deadline: '人员章节复核', impact: '人员配置与招标门槛不一致，可能在资格审查和履约阶段形成硬性风险。' },
-  { id: 'R-009', number: '03', title: '数据安全培训记录未形成闭环', kind: '证明材料不足', severity: '中风险', tenderPage: 'p.36', responsePage: 'p.67', tenderQuote: '中标方须在项目启动后 10 个工作日内完成全员数据安全培训并留存签到、考试及复训记录。', responseQuote: '项目启动阶段将组织数据安全宣贯，相关材料按项目管理要求归档。', finding: '当前响应描述了培训动作，但没有覆盖签到、考试、复训三个留痕项。', suggestion: '增加培训计划、签到模板、考试合格线和复训触发条件，明确材料归档责任人。', clause: '5.3.1 / 数据安全管理', confidence: 91, action: '建立签到、考试、复训三项留痕清单', owner: '安全管理负责人', deadline: '交付方案复核', impact: '培训动作缺少可核验材料，项目验收时无法证明安全管理要求已经闭环。' },
-  { id: 'R-026', number: '04', title: '验收交付物目录缺少版本管理说明', kind: '交付边界模糊', severity: '中风险', tenderPage: 'p.41', responsePage: 'p.79', tenderQuote: '项目验收应提交配置清单、测试报告、运维手册和培训记录，所有交付物须标明版本号。', responseQuote: '项目结束后提交测试报告、运维手册等验收资料。', finding: '交付目录未覆盖配置清单和培训记录，也没有版本号与变更记录要求。', suggestion: '按招标文件建立交付物清单，增加版本号、提交时间、责任人和变更记录字段。', clause: '6.2 / 项目验收', confidence: 89, action: '补齐配置清单、版本号、责任人与变更记录', owner: '交付文档负责人', deadline: '验收章节复核', impact: '交付物边界不清会增加验收争议，也会让后续运维接手缺少版本依据。' },
-  { id: 'R-032', number: '05', title: '驻场服务地点表述不完整', kind: '响应范围待确认', severity: '低风险', tenderPage: 'p.18', responsePage: 'p.38', tenderQuote: '服务范围覆盖郑州主城区 12 个营业网点，必要时支持省内临时调度。', responseQuote: '我方可提供省内现场支持服务，具体安排由双方协商确定。', finding: '响应方承诺了省内支持，但未明确 12 个网点覆盖范围和临时调度机制。', suggestion: '补充网点清单、驻场排班和临时调度联系人，避免服务边界在执行阶段产生歧义。', clause: '2.4 / 服务范围', confidence: 84, action: '补充 12 个网点清单和临时调度联系人', owner: '现场服务负责人', deadline: '服务范围复核', impact: '服务范围表达过宽，现场调度与资源承诺容易在执行阶段出现歧义。' },
-]
-const documentState = { handledIds: ['R-032'], resolutionLog: { 'R-032': '已完成上一轮服务范围复核，补充网点覆盖边界。' }, scanProgress: 100 }
+const documentState = {
+  handledIds: [],
+  resolutionLog: {},
+  scanProgress: 100,
+  review: null,
+  files: { tender: null, response: null },
+}
+
+let documentIssues = []
+
+// Extracted page text stays in memory. Only file metadata is persisted.
+const documentPages = { tender: null, response: null }
+
+function sampleDocument(kind) {
+  const source = SAMPLE_DOCUMENTS[kind]
+  const blocks = source.text.split(/\n(?=\S)/).map(text => text.trim()).filter(Boolean)
+  const pages = blocks
+  return {
+    kind: source.kind,
+    fileName: source.fileName,
+    size: source.size,
+    pageCount: pages.length,
+    charCount: source.text.length,
+    pages: pages.map((text, index) => ({ index: index + 1, text })),
+  }
+}
+
+function fileMeta(file) {
+  return {
+    fileName: file.fileName,
+    kind: file.kind,
+    size: file.size,
+    pageCount: file.pageCount,
+    charCount: file.charCount,
+  }
+}
+
+function documentFilesMeta() {
+  const sampleTender = sampleDocument('tender')
+  const sampleResponse = sampleDocument('response')
+  const sample = {
+    tender: { ...fileMeta(sampleTender), size: SAMPLE_DOCUMENTS.tender.size },
+    response: { ...fileMeta(sampleResponse), size: SAMPLE_DOCUMENTS.response.size },
+  }
+  return {
+    tender: documentState.files.tender ?? sample.tender,
+    response: documentState.files.response ?? sample.response,
+    sample: !documentState.files.tender && !documentState.files.response,
+  }
+}
+
+function runDocumentReview() {
+  const tender = documentPages.tender || sampleDocument('tender')
+  const response = documentPages.response || sampleDocument('response')
+  const review = reviewDocuments({ tender, response })
+  documentIssues = review.issues
+  documentState.review = { ...review, files: documentFilesMeta() }
+  documentState.handledIds = documentState.handledIds.filter(id => documentIssues.some(issue => issue.id === id))
+  return documentState.review
+}
+
+function issuePayload(issue) {
+  return { ...clone(issue), handled: documentState.handledIds.includes(issue.id), resolution: documentState.resolutionLog[issue.id] || '' }
+}
+
+function documentRunPayload() {
+  const review = documentState.review || runDocumentReview()
+  return {
+    id: 'run-04',
+    status: documentState.scanProgress === 100 ? 'reviewing' : 'scanning',
+    progress: documentState.scanProgress,
+    overall: review.overall,
+    recommendation: review.recommendation,
+    dimensions: review.dimensions,
+    summary: review.summary,
+    files: review.files,
+    issues: documentIssues.map(issuePayload),
+    handledIds: documentState.handledIds,
+    resolutionLog: documentState.resolutionLog,
+  }
+}
 
 const wellbeingGroups = [
   { id: 'delivery-east', name: '客户交付一部', area: '郑州 · 交付中心', size: 42, updated: '刚刚', status: '需留意' },
@@ -73,6 +150,19 @@ function applySavedState(saved) {
       documentState.handledIds = Array.isArray(saved.documentState.handledIds) ? saved.documentState.handledIds : documentState.handledIds
       documentState.resolutionLog = saved.documentState.resolutionLog || documentState.resolutionLog
       documentState.scanProgress = saved.documentState.scanProgress ?? documentState.scanProgress
+      documentState.files = saved.documentState.files || documentState.files
+      documentState.review = saved.documentState.review || documentState.review
+      // The issue list lives in a module variable, so it must be restored
+      // together with the persisted review or the risk queue comes back empty.
+      if (Array.isArray(saved.documentState.issues) && saved.documentState.issues.length) {
+        documentIssues = saved.documentState.issues
+      } else if (documentState.review?.issues?.length) {
+        documentIssues = documentState.review.issues
+      }
+      // Uploaded page text is persisted so a restart keeps scoring the same
+      // document instead of silently falling back to the sample.
+      if (saved.documentPages?.tender) documentPages.tender = saved.documentPages.tender
+      if (saved.documentPages?.response) documentPages.response = saved.documentPages.response
     }
     ;(saved.wellbeingState?.handled || []).forEach(id => wellbeingState.handled.add(id))
     ;(saved.wellbeingState?.resourceTouched || []).forEach(value => wellbeingState.resourceTouched.add(value))
@@ -104,7 +194,8 @@ async function persistState() {
     auditEvents,
     trainingSessions: Object.fromEntries(trainingSessions),
     reports: Object.fromEntries(reportRecords),
-    documentState,
+    documentState: { ...documentState, issues: documentIssues },
+    documentPages,
     wellbeingState: { handled: [...wellbeingState.handled], resourceTouched: [...wellbeingState.resourceTouched], audit: wellbeingState.audit },
   }
   await fs.mkdir(new URL('./', stateFile), { recursive: true })
@@ -142,69 +233,6 @@ function sendError(res, status, message) { sendJson(res, status, { error: messag
 function sendBinary(res, status, body, contentType, disposition) {
   res.writeHead(status, { 'Content-Type': contentType, 'Content-Disposition': disposition, 'Content-Length': body.length, 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' })
   res.end(body)
-}
-
-function pdfEscape(value) {
-  return String(value).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
-}
-
-function buildReportPdf(report) {
-  const evidenceLines = (report.issues || []).map((issue, index) => `${String(index + 1).padStart(2, '0')} ${issue.id} Tender ${issue.tenderPage} Response ${issue.responsePage} Status ${issue.handled ? 'Handled' : 'Open'}`)
-  const lines = [
-    'UNICOM AI HACKATHON / DOCUMENT QA REPORT',
-    'Run: DOC-QA-04',
-    'Project: Provincial Telecom Network Technical Service',
-    `Generated: ${report.generatedAt}`,
-    '',
-    `Clause coverage: ${report.summary.total} items`,
-    `Risk samples: ${report.summary.riskSamples} items`,
-    `Open issues: ${report.summary.open}`,
-    `Handled issues: ${report.summary.handled}`,
-    `High-risk issues: ${report.summary.highRisk}`,
-    '',
-    'Evaluation alignment',
-    'Business completion and usability: 30%',
-    'Business value: 25%',
-    'Innovation: 20%',
-    'Data compliance: 15%',
-    'Presentation: 10%',
-    '',
-    'Evidence index',
-    ...evidenceLines,
-    `Resolution log entries: ${Object.keys(report.resolutionLog || {}).length}`,
-    '',
-    'This report is generated by the local demonstration runtime.',
-    'Final review remains with the project owner.',
-  ]
-  const commands = ['BT', '/F1 11 Tf', '50 750 Td']
-  lines.forEach((line, index) => {
-    if (index > 0) commands.push('0 -22 Td')
-    commands.push(`(${pdfEscape(line)}) Tj`)
-  })
-  commands.push('ET')
-  const stream = commands.join('\n')
-  const objectBodies = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    `<< /Length ${Buffer.byteLength(stream, 'binary')} >>\nstream\n${stream}\nendstream`,
-  ]
-  const chunks = [Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'binary')]
-  const offsets = [0]
-  let offset = chunks[0].length
-  objectBodies.forEach((body, index) => {
-    offsets.push(offset)
-    const chunk = Buffer.from(`${index + 1} 0 obj\n${body}\nendobj\n`, 'binary')
-    chunks.push(chunk)
-    offset += chunk.length
-  })
-  const xrefOffset = offset
-  let xref = `xref\n0 ${objectBodies.length + 1}\n0000000000 65535 f \n`
-  offsets.slice(1).forEach(item => { xref += `${String(item).padStart(10, '0')} 00000 n \n` })
-  xref += `trailer\n<< /Size ${objectBodies.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`
-  chunks.push(Buffer.from(xref, 'binary'))
-  return Buffer.concat(chunks)
 }
 
 async function readBody(req) {
@@ -323,20 +351,31 @@ async function handle(req, res) {
   const sessionMatch = path.match(/^\/api\/training\/sessions\/([^/]+)$/)
   if (sessionMatch && req.method === 'GET') return trainingSessions.has(sessionMatch[1]) ? sendJson(res, 200, clone(trainingSessions.get(sessionMatch[1]))) : sendError(res, 404, '训练会话不存在')
 
-  if (path === '/api/document-qa/runs/run-04' && req.method === 'GET') return sendJson(res, 200, { id: 'run-04', status: documentState.scanProgress === 100 ? 'reviewing' : 'scanning', progress: documentState.scanProgress, issues: clone(documentIssues).map(issue => ({ ...issue, handled: documentState.handledIds.includes(issue.id), resolution: documentState.resolutionLog[issue.id] || '' })), handledIds: documentState.handledIds, resolutionLog: documentState.resolutionLog })
+  if (path === '/api/document-qa/runs/run-04' && req.method === 'GET') {
+    if (!documentState.review) runDocumentReview()
+    return sendJson(res, 200, documentRunPayload())
+  }
   if (path === '/api/document-qa/runs/run-04/scan' && req.method === 'POST') {
     documentState.scanProgress = 100
+    runDocumentReview()
     await saveState()
-    const scannedIssues = clone(documentIssues).map(issue => ({ ...issue, handled: documentState.handledIds.includes(issue.id), resolution: documentState.resolutionLog[issue.id] || '' }))
-    return sendJson(res, 200, { status: 'reviewing', progress: 100, issues: scannedIssues, handledIds: documentState.handledIds, resolutionLog: documentState.resolutionLog })
+    return sendJson(res, 200, documentRunPayload())
   }
   if (path === '/api/document-qa/runs/run-04/report' && req.method === 'POST') {
+    const review = documentState.review || runDocumentReview()
     const report = {
       id: `report-${randomUUID().slice(0, 8)}`,
       runId: 'run-04',
       status: 'ready',
       generatedAt: new Date().toISOString(),
-      summary: { total: 24, riskSamples: documentIssues.length, open: documentIssues.length - documentState.handledIds.length, handled: documentState.handledIds.length, highRisk: documentIssues.filter(issue => issue.severity === '高风险').length },
+      overall: review.overall,
+      recommendation: review.recommendation,
+      dimensions: review.dimensions,
+      summary: {
+        ...review.summary,
+        open: review.issues.length - documentState.handledIds.length,
+        handled: documentState.handledIds.length,
+      },
       issues: clone(documentIssues).map(issue => ({ ...issue, handled: documentState.handledIds.includes(issue.id) })),
       resolutionLog: clone(documentState.resolutionLog),
       fileName: 'DOC-QA-04-质检报告.pdf',
@@ -347,11 +386,41 @@ async function handle(req, res) {
     await saveState()
     return sendJson(res, 201, report)
   }
+  if (path === '/api/document-qa/runs/run-04/upload' && req.method === 'POST') {
+    const body = await readBody(req)
+    const kind = body.kind === 'response' ? 'response' : 'tender'
+    if (!body.content) return sendError(res, 422, '上传文件内容为空')
+    const buffer = Buffer.from(String(body.content), 'base64')
+    if (!buffer.length) return sendError(res, 422, '上传文件内容为空')
+    const fileName = String(body.fileName || (kind === 'tender' ? '招标文件' : '投标响应文件'))
+    const extracted = await extractDocument({ buffer, fileName, mimeType: String(body.mimeType || '') })
+    documentPages[kind] = extracted
+    documentState.files[kind] = fileMeta({ ...extracted, fileName, size: buffer.length })
+    documentState.handledIds = []
+    documentState.resolutionLog = {}
+    documentState.scanProgress = 100
+    const review = runDocumentReview()
+    await saveState()
+    return sendJson(res, 201, { ...documentRunPayload(), uploaded: kind, review })
+  }
+  if (path === '/api/document-qa/runs/run-04/reset' && req.method === 'POST') {
+    documentPages.tender = null
+    documentPages.response = null
+    documentState.files = { tender: null, response: null }
+    documentState.handledIds = []
+    documentState.resolutionLog = {}
+    documentState.scanProgress = 100
+    runDocumentReview()
+    await saveState()
+    return sendJson(res, 200, documentRunPayload())
+  }
+  if (path === '/api/document-qa/dimensions' && req.method === 'GET') return sendJson(res, 200, clone(DIMENSIONS))
   const reportDownloadMatch = path.match(/^\/api\/document-qa\/reports\/([^/]+)\/download$/)
   if (reportDownloadMatch && req.method === 'GET') {
     const report = reportRecords.get(reportDownloadMatch[1])
     if (!report) return sendError(res, 404, '质检报告不存在或已过期')
-    return sendBinary(res, 200, buildReportPdf(report), 'application/pdf', `attachment; filename="DOC-QA-04-report.pdf"`)
+    const pdf = await buildReportPdf(report)
+    return sendBinary(res, 200, pdf, 'application/pdf', `attachment; filename="DOC-QA-04-report.pdf"`)
   }
   const resolutionMatch = path.match(/^\/api\/document-qa\/issues\/([^/]+)\/resolution$/)
   if (resolutionMatch && req.method === 'POST') {
@@ -403,6 +472,9 @@ async function handle(req, res) {
 
 const server = http.createServer((req, res) => { handle(req, res).catch(error => { console.error(error); sendError(res, error.statusCode || 500, error.statusCode ? error.message : '服务端处理失败') }) })
 await restoreState()
+// Recompute the review on boot so the engine always reports the fields the
+// current rule set defines, even when an older state file is restored.
+runDocumentReview()
 server.listen(port, '0.0.0.0', () => console.log(`[hackathon-runtime] API listening on http://0.0.0.0:${port}`))
 
 let shuttingDown = false
