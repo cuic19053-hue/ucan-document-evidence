@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Check, ChevronDown, FileText, ScanSearch } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, FileText } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Badge, Button, Mono } from '../../components/ui'
 
@@ -26,43 +26,36 @@ const examples: Example[] = [
 function DocumentBook() {
   const reducedMotion = useReducedMotion()
   return (
-    <div className="pointer-events-none relative mx-auto flex h-[440px] w-full max-w-[440px] items-center justify-center lg:h-[430px]">
-      <div className="absolute inset-x-10 bottom-8 h-8 rounded-full bg-slate-6 blur-xl" aria-hidden="true" />
+    <div className="pointer-events-none relative mx-auto flex h-[300px] w-full max-w-[340px] items-center justify-center lg:h-[260px]">
+      <div className="absolute inset-x-10 bottom-6 h-6 rounded-full bg-slate-6 blur-lg" aria-hidden="true" />
       <motion.div
-        animate={reducedMotion ? undefined : { rotate: [-4, 4, -4], y: [0, -6, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative h-[318px] w-[228px] [perspective:1000px]"
+        animate={reducedMotion ? undefined : { y: [0, -3, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeOut' }}
+        className="relative h-[222px] w-[160px] [perspective:1000px]"
         aria-hidden="true"
       >
         <div className="absolute -top-1.5 bottom-0 -left-2 w-3 rounded-l-[3px] bg-red-12" />
         <div className="absolute inset-y-0 -right-1.5 w-1.5 rounded-r-[2px] bg-red-11" />
         <div className="absolute -bottom-1.5 left-0 right-[-4px] h-1.5 rounded-b-[2px] bg-red-12" />
         <div
-          className="relative flex h-full w-full flex-col overflow-hidden rounded-[3px] border-[0.5px] border-red-12 bg-red-11 px-5 py-5 text-red-2 shadow-[12px_18px_30px_var(--color-red-12)]"
-          style={{ transform: 'rotate(-4deg) rotateY(-13deg) rotateX(3deg)', transformStyle: 'preserve-3d' }}
+          className="relative flex h-full w-full flex-col overflow-hidden rounded-[3px] border-[0.5px] border-red-12 bg-red-11 px-4 py-4 text-red-2 shadow-[8px_12px_22px_var(--color-red-12)]"
+          style={{ transform: 'rotate(-2deg) rotateY(-7deg) rotateX(2deg)', transformStyle: 'preserve-3d' }}
         >
           <div className="flex items-center justify-between text-[12px] font-medium text-red-3">
             <span>UCAN 29</span>
             <span>质检样本</span>
           </div>
-          <div className="mt-8 text-[24px] leading-tight font-semibold tracking-tight text-white">标书全量质检</div>
+          <div className="mt-4 text-[17px] leading-tight font-semibold tracking-tight text-white">标书全量质检</div>
           <div className="mt-2 text-[12px] text-red-3">六维评分与风险核验</div>
-          <div className="mt-auto space-y-2 border-t-[0.5px] border-red-7 pt-4">
+          <div className="mt-auto space-y-1 border-t-[0.5px] border-red-7 pt-2.5">
             <div className="flex items-center justify-between text-[12px] text-red-2"><span>需求响应完整性</span><Mono>42</Mono></div>
             <div className="flex items-center justify-between text-[12px] text-red-2"><span>服务保障</span><Mono>21</Mono></div>
             <div className="h-[0.5px] w-full bg-red-7" />
             <div className="flex items-center justify-between text-[12px] font-semibold text-white"><span>综合评分</span><Mono>51</Mono></div>
           </div>
-          <div className="absolute bottom-0 right-0 h-9 w-9 bg-red-9" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }} />
+          <div className="absolute bottom-0 right-0 h-7 w-7 bg-red-9" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }} />
         </div>
-        <div className="absolute -bottom-3 left-8 h-6 w-4 bg-red-9" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%)' }} />
-      </motion.div>
-      <motion.div
-        animate={reducedMotion ? undefined : { y: [0, -5, 0], rotate: [-8, -3, -8] }}
-        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-        className="absolute top-10 right-5 grid size-11 place-items-center rounded-[var(--radius-control)] border-[0.5px] border-slate-6 bg-white text-red-11"
-      >
-        <ScanSearch size={18} aria-hidden="true" />
+        <div className="absolute -bottom-2.5 left-6 h-5 w-3.5 bg-red-9" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%)' }} />
       </motion.div>
     </div>
   )
@@ -94,25 +87,29 @@ export function Gallery({ workbenchPath, navigate }: { workbenchPath: string; na
         </div>
       </header>
 
-      <section aria-labelledby="documents-title" className="mt-7 grid overflow-hidden rounded-[var(--radius-panel)] border-[0.5px] border-slate-6 bg-white lg:grid-cols-[minmax(0,1fr)_380px]">
+      <section aria-labelledby="documents-title" className="mt-7 grid overflow-hidden rounded-[var(--radius-panel)] border-[0.5px] border-slate-6 bg-white lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0">
           <h2 id="documents-title" className="sr-only">待质检文件</h2>
-          <div className="flex min-w-0 items-center gap-3 border-b-[0.5px] border-slate-6 px-4 py-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control)] bg-slate-3 text-slate-11"><FileText size={17} aria-hidden="true" /></span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[13px] font-semibold">招标文件<Badge>示例</Badge></div>
-              <p className="mt-0.5 truncate text-[12px] text-slate-11">省级通信网络技术服务项目</p>
-            </div>
+          <div className="flex items-center justify-between gap-3 border-b-[0.5px] border-slate-6 px-4 py-2.5">
+            <span className="text-[12px] font-semibold">待质检文件</span>
+            <Mono className="text-[12px] text-slate-11">02</Mono>
           </div>
-          <div className="flex min-w-0 items-center gap-3 px-4 py-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control)] bg-slate-3 text-slate-11"><FileText size={17} aria-hidden="true" /></span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[13px] font-semibold">投标响应文件<Badge>示例</Badge></div>
-              <p className="mt-0.5 truncate text-[12px] text-slate-11">省级通信网络技术服务项目</p>
-            </div>
+          <div className="flex min-w-0 items-center gap-3 border-b-[0.5px] border-slate-5 px-4 py-3.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-control)] bg-slate-3 text-slate-11"><FileText size={17} aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1 text-[13px] font-semibold">招标文件</div>
+            <Mono className="text-[12px] text-slate-11">PDF</Mono>
+          </div>
+          <div className="flex min-w-0 items-center gap-3 px-4 py-3.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-control)] bg-slate-3 text-slate-11"><FileText size={17} aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1 text-[13px] font-semibold">投标响应文件</div>
+            <Mono className="text-[12px] text-slate-11">DOCX</Mono>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t-[0.5px] border-slate-6 bg-slate-1 px-4 py-3 text-[12px] text-slate-11 lg:mt-auto">
+            <span>六项维度逐条核验</span>
+            <span>输出评分与风险清单</span>
           </div>
         </div>
-        <div className="border-t-[0.5px] border-slate-6 bg-slate-1 lg:border-t-0 lg:border-l-[0.5px]">
+        <div className="border-t-[0.5px] border-slate-6 bg-slate-1 lg:row-span-2 lg:border-t-0 lg:border-l-[0.5px]">
           <DocumentBook />
         </div>
       </section>
