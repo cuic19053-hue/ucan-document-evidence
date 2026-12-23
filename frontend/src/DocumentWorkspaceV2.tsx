@@ -377,6 +377,11 @@ function DocumentWorkspaceV2() {
         setIssueData(nextIssues)
         setHandledIds(nextHandledIds)
         setResolutionLog(nextResolutionLog)
+        const nextOpenIssue = nextIssues.find(issue => !nextHandledIds.includes(issue.id)) ?? nextIssues[0]
+        if (nextOpenIssue) {
+          setSelectedId(nextOpenIssue.id)
+          setResolutionNote(nextResolutionLog[nextOpenIssue.id] ?? '')
+        }
         setScanProgress(payload.progress ?? 100)
         setScanState(payload.status === 'scanning' || (payload.progress ?? 100) < 100 ? 'scanning' : 'reviewing')
         setApiError('')
@@ -395,12 +400,18 @@ function DocumentWorkspaceV2() {
 
   const visibleIssues = useMemo(() => {
     const normalizedQuery = riskQuery.trim().toLowerCase()
+    const rank: Record<Severity, number> = { '高风险': 0, '中风险': 1, '低风险': 2 }
     return issueData.filter(issue => {
       if (filter === '高风险' && issue.severity !== '高风险') return false
       if (filter === '待处理' && handledIds.includes(issue.id)) return false
       if (filter === '已处理' && !handledIds.includes(issue.id)) return false
       if (!normalizedQuery) return true
       return [issue.id, issue.title, issue.kind, issue.clause, issue.action].some(value => value.toLowerCase().includes(normalizedQuery))
+    }).sort((left, right) => {
+      const handledDelta = Number(handledIds.includes(left.id)) - Number(handledIds.includes(right.id))
+      if (handledDelta !== 0) return handledDelta
+      const severityDelta = rank[left.severity] - rank[right.severity]
+      return severityDelta !== 0 ? severityDelta : right.confidence - left.confidence
     })
   }, [issueData, filter, handledIds, riskQuery])
   const selectedIssue = visibleIssues.find(issue => issue.id === selectedId) ?? visibleIssues[0] ?? issueData[0] ?? issues[0]
@@ -437,6 +448,16 @@ function DocumentWorkspaceV2() {
     notify(`已打开下一条待闭环风险：${nextIssue.id}。`)
   }
 
+  const selectNextVisibleIssue = () => {
+    if (visibleIssues.length < 2) {
+      notify('当前筛选下只有一条风险。')
+      return
+    }
+    const currentIndex = visibleIssues.findIndex(issue => issue.id === selectedIssue.id)
+    const nextIssue = visibleIssues[(currentIndex + 1) % visibleIssues.length]
+    selectIssue(nextIssue)
+  }
+
   const adoptSuggestedAction = () => {
     setActiveTab('处理建议')
     setEvidenceFocus('both')
@@ -467,9 +488,19 @@ function DocumentWorkspaceV2() {
         setScanProgress(progress)
         if (progress === 100) {
           setScanState('reviewing')
-          if (scanPayload?.issues) setIssueData(scanPayload.issues.map(normalizeIssue))
-          if (scanPayload?.handledIds) setHandledIds(scanPayload.handledIds)
-          if (scanPayload?.resolutionLog) setResolutionLog(scanPayload.resolutionLog)
+          if (scanPayload?.issues) {
+            const nextIssues = scanPayload.issues.map(normalizeIssue)
+            const nextHandledIds = scanPayload.handledIds ?? []
+            const nextResolutionLog = scanPayload.resolutionLog ?? {}
+            setIssueData(nextIssues)
+            setHandledIds(nextHandledIds)
+            setResolutionLog(nextResolutionLog)
+            const nextOpenIssue = nextIssues.find(issue => !nextHandledIds.includes(issue.id)) ?? nextIssues[0]
+            if (nextOpenIssue) {
+              setSelectedId(nextOpenIssue.id)
+              setResolutionNote(nextResolutionLog[nextOpenIssue.id] ?? '')
+            }
+          }
           notify(scanPayload ? '全量质检完成，风险证据已从 API 更新。' : '全量质检完成，风险证据已使用本地降级结果更新。')
         }
       }, 240 * (index + 1))
@@ -717,7 +748,7 @@ function DocumentWorkspaceV2() {
           <header className="dwv2-rail-head"><div><span className="dwv2-section-label">01 / 风险队列</span><h2>先处理会拦截提交的项</h2><small className="dwv2-rail-subtitle">选择一条风险查看页码证据</small></div><span className="dwv2-rail-count">{openCount}<small>待闭环</small></span></header>
           <div className="dwv2-filter-list">{filterItems.map(item => <button key={item.key} className={filter === item.key ? 'is-active' : ''} onClick={() => setFilter(item.key)}><span>{item.label}</span><b>{item.count}</b></button>)}</div>
           <label className="dwv2-risk-search"><Icon name="search" size={15} /><input value={riskQuery} onChange={event => setRiskQuery(event.target.value)} placeholder="搜索风险、条款或动作" aria-label="搜索风险、条款或动作" /><kbd>⌘ K</kbd></label>
-          <div className="dwv2-risk-list">{visibleIssues.map(issue => <RiskRow key={issue.id} issue={issue} selected={issue.id === selectedIssue.id} handled={handledIds.includes(issue.id)} onSelect={() => selectIssue(issue)} />)}{visibleIssues.length === 0 && <div className="dwv2-empty">当前筛选没有问题</div>}</div>
+          <div className="dwv2-risk-list">{visibleIssues.map(issue => <RiskRow key={issue.id} issue={issue} selected={issue.id === selectedIssue.id} handled={handledIds.includes(issue.id)} onSelect={() => selectIssue(issue)} />)}{visibleIssues.length === 0 && <div className="dwv2-empty"><strong>没有匹配的风险</strong><span>调整关键词或筛选条件后继续。</span><button type="button" onClick={() => { setFilter('全部'); setRiskQuery('') }}>清除筛选</button></div>}</div>
           <footer className="dwv2-rail-foot"><span><i className="dwv2-dot dwv2-dot-red" />高风险优先</span><span><i className="dwv2-dot dwv2-dot-green" />保留人工确认</span></footer>
         </aside>
 
@@ -729,7 +760,7 @@ function DocumentWorkspaceV2() {
         </section>
 
         <aside className="dwv2-evidence-desk">
-          <header className="dwv2-desk-head"><div><span className="dwv2-section-label">03 / 处理台</span><h2>风险判定</h2></div>{hasVisibleSelection && <SeverityBadge severity={selectedIssue.severity} />}</header>
+          <header className="dwv2-desk-head"><div><span className="dwv2-section-label">03 / 处理台</span><h2>风险判定</h2></div>{hasVisibleSelection && <div className="dwv2-desk-head-actions"><SeverityBadge severity={selectedIssue.severity} /><button className="dwv2-next-risk" type="button" onClick={selectNextVisibleIssue}>下一条 <Icon name="arrow" size={12} /></button></div>}</header>
           {!hasVisibleSelection ? <div className="dwv2-empty dwv2-empty-desk"><Icon name="shield" size={20} /><strong>当前筛选没有问题</strong><span>处理台已锁定，避免操作不可见的旧问题。</span><button onClick={() => setFilter('全部')}>返回全部问题</button></div> : <>
           <div className="dwv2-issue-title"><span>{selectedIssue.id} · {selectedIssue.kind}</span><h3>{selectedIssue.title}</h3><p>AI 置信度 <b>{selectedIssue.confidence}%</b><i />规则命中 <b>{selectedIssue.clause}</b></p><div className="dwv2-issue-route"><span>招标 {selectedIssue.tenderPage}</span><i>↔</i><span>响应 {selectedIssue.responsePage}</span></div></div>
           <div className="dwv2-tabs">{(['结论', '招标原文', '响应原文', '处理建议'] as ReviewTab[]).map(tab => <button key={tab} className={activeTab === tab ? 'is-active' : ''} onClick={() => openReviewTab(tab)}>{tab}</button>)}</div>

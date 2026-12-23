@@ -569,6 +569,33 @@ body {
   white-space: nowrap;
 }
 
+.document-workspace-v2 .dwv2-risk-list .dwv2-empty {
+  display: grid;
+  gap: 7px;
+  padding: 28px 16px;
+}
+
+.document-workspace-v2 .dwv2-risk-list .dwv2-empty strong {
+  color: var(--doc-ink);
+  font-size: 11px;
+}
+
+.document-workspace-v2 .dwv2-risk-list .dwv2-empty span {
+  color: #9aa7a2;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.document-workspace-v2 .dwv2-risk-list .dwv2-empty button {
+  justify-self: center;
+  padding: 5px 8px;
+  color: var(--doc-red);
+  background: #fff0eb;
+  border: 1px solid #efc6bb;
+  border-radius: 3px;
+  font-size: 9px;
+}
+
 .document-workspace-v2 .dwv2-risk-row {
   grid-template-columns: 25px minmax(0, 1fr) 17px;
   gap: 8px;
@@ -713,6 +740,30 @@ body {
 
 .document-workspace-v2 .dwv2-desk-head {
   border-bottom-color: #dce4df;
+}
+
+.document-workspace-v2 .dwv2-desk-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.document-workspace-v2 .dwv2-next-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 7px;
+  color: var(--doc-blue);
+  background: #eef5f2;
+  border: 1px solid #c9ddd6;
+  border-radius: 4px;
+  font-size: 9px;
+}
+
+.document-workspace-v2 .dwv2-next-risk:hover {
+  color: #fff;
+  background: var(--doc-blue);
+  border-color: var(--doc-blue);
 }
 
 .document-workspace-v2 .dwv2-issue-title {
