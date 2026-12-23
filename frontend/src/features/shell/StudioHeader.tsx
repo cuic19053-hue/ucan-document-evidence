@@ -15,7 +15,7 @@ export function StudioHeader({ apiReady, onHome }: StudioHeaderProps) {
           onClick={onHome}
           className="flex shrink-0 items-center gap-2 text-[13px] font-semibold text-slate-12 transition-colors duration-[250ms] ease-out hover:text-blue-11"
         >
-          <span className="grid h-5 w-5 place-items-center rounded-[3px] bg-slate-12 text-[11px] font-semibold text-slate-1">文</span>
+          <span className="grid h-5 w-5 place-items-center rounded-[3px] bg-slate-12 text-[12px] font-semibold text-slate-1">文</span>
           文证引擎
         </button>
 

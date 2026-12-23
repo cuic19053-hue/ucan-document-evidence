@@ -82,7 +82,7 @@ function TermMatrix({ issue }: { issue: Issue }) {
             key={`m-${term}`}
             className="inline-flex items-center gap-1 rounded-[3px] bg-jade-3 px-1.5 py-px text-[12px] text-jade-12"
           >
-            <span aria-hidden="true" className="font-mono text-[11px]">✓</span>
+            <span aria-hidden="true" className="font-mono text-[12px]">✓</span>
             {term}
           </span>
         ))}
@@ -91,7 +91,7 @@ function TermMatrix({ issue }: { issue: Issue }) {
             key={`x-${term}`}
             className="inline-flex items-center gap-1 rounded-[3px] border-[0.5px] border-dashed border-red-9/40 px-1.5 py-px text-[12px] text-red-11"
           >
-            <span aria-hidden="true" className="font-mono text-[11px]">✕</span>
+            <span aria-hidden="true" className="font-mono text-[12px]">✕</span>
             {term}
           </span>
         ))}
@@ -147,7 +147,7 @@ export function EvidenceStage({ issue, onExpand, hideHeader = false }: EvidenceS
 
           <div className="flex flex-row items-center justify-center gap-2 md:flex-col">
             <div className="text-center">
-              <div className="tnum font-mono text-[18px] font-medium leading-none text-slate-12">
+              <div className="tnum font-mono text-[22px] font-medium leading-none text-slate-12">
                 {issue.confidence}%
               </div>
               <div className="mt-1 text-[12px] leading-4 text-slate-9">匹配置信度</div>

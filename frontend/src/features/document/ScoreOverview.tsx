@@ -69,7 +69,7 @@ export function ScoreOverview({
                 </div>
 
                 <div className="flex items-end justify-between gap-2">
-                  <span className="tnum font-mono text-[14px] font-medium leading-none text-slate-12">
+                  <span className="tnum font-mono text-[22px] font-medium leading-none text-slate-12">
                     {dimension.score}
                   </span>
                   <span className={[
