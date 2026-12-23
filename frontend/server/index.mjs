@@ -86,8 +86,8 @@ function documentFilesMeta() {
     response: { ...fileMeta(sampleResponse), size: SAMPLE_DOCUMENTS.response.size },
   }
   return {
-    tender: documentState.files.tender ?? sample.tender,
-    response: documentState.files.response ?? sample.response,
+    tender: { ...(documentState.files.tender ?? sample.tender), sample: !documentState.files.tender },
+    response: { ...(documentState.files.response ?? sample.response), sample: !documentState.files.response },
     sample: !documentState.files.tender && !documentState.files.response,
   }
 }

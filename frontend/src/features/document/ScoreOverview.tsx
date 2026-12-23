@@ -1,112 +1,73 @@
-import { motion } from 'motion/react'
-import { Meter, Mono } from '../../components/ui'
+import { ListFilter } from 'lucide-react'
+import { Badge, Meter, Mono } from '../../components/ui'
 import { dimensionTone, recommendationTone } from './tone'
-import type { Dimension } from '../../store/document-store'
+import type { Dimension, RunSummary } from '../../store/document-store'
 
 type ScoreOverviewProps = {
   overall: number
   recommendation: string
   dimensions: Dimension[]
-  activeDimension?: string | null
-  onSelectDimension?: (key: string | null) => void
+  summary: RunSummary
+  openCount: number
+  activeDimension: string | null
+  onSelectDimension: (key: string | null) => void
 }
 
-/**
- * The score rail sits above the ledger, not beside it. A reviewer first wants
- * to know the verdict and the weak dimension, then goes hunting for clauses.
- * Each dimension doubles as a filter so the number is never decorative.
- */
 export function ScoreOverview({
-  overall,
-  recommendation,
-  dimensions,
-  activeDimension,
-  onSelectDimension,
+  overall, recommendation, dimensions, summary, openCount, activeDimension, onSelectDimension,
 }: ScoreOverviewProps) {
-  const scored = dimensions.filter(dimension => dimension.score !== null)
-  const tone = recommendationTone(recommendation)
+  const hasScore = summary.rules > 0
 
   return (
-    <section className="border-y-[0.5px] border-slate-4 bg-white">
-      <div className="grid gap-px bg-slate-4 lg:grid-cols-[200px_1fr]">
-        <div className="flex flex-col justify-center gap-2.5 bg-white px-5 py-4">
-          <div className="min-w-0">
-            <span className="label-caps">综合评分</span>
-            <div className="mt-1 flex items-baseline gap-1">
-              <motion.span
-                key={overall}
-                initial={{ opacity: 0, y: -3 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, ease: [0, 0, 0.2, 1] }}
-                className="tnum font-mono text-[34px] font-medium leading-none tracking-[-0.04em] text-slate-12"
-              >
-                {overall}
-              </motion.span>
-              <span className="tnum text-[12px] text-slate-9">/ 100</span>
-            </div>
+    <section aria-labelledby="score-title" className="grid overflow-hidden rounded-[var(--radius-panel)] border-[0.5px] border-slate-6 bg-white min-[900px]:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b-[0.5px] border-slate-6 bg-slate-1 px-4 py-3 min-[900px]:flex-col min-[900px]:items-start min-[900px]:justify-center min-[900px]:border-r-[0.5px] min-[900px]:border-b-0">
+        <div>
+          <h2 id="score-title" className="text-[15px] font-semibold">综合评分</h2>
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+            <Mono className="text-[32px] leading-none font-medium tracking-tight">{hasScore ? overall : '—'}</Mono>
+            {hasScore ? <Mono className="text-[12px] text-slate-11">/ 100</Mono> : null}
+            <Badge className="ml-1" tone={hasScore ? recommendationTone(recommendation) : 'neutral'}>{hasScore ? recommendation : '无适用条款'}</Badge>
           </div>
-          <Meter value={overall} tone={tone} height={2} />
         </div>
-
-        <div className="grid grid-cols-2 gap-px bg-slate-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6">
-          {scored.map(dimension => {
-            const dimensionToneValue = dimensionTone(dimension.state)
-            const active = activeDimension === dimension.key
-            return (
-              <button
-                key={dimension.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSelectDimension?.(active ? null : dimension.key)}
-                className={[
-                  'group flex flex-col justify-between gap-2 bg-white px-4 py-3 text-left transition-colors duration-[250ms] ease-out',
-                  active ? 'bg-slate-3' : 'hover:bg-slate-1',
-                ].join(' ')}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-[12px] leading-tight text-slate-11">{dimension.label}</span>
-                  <Mono className="shrink-0 text-[12px] text-slate-9">{dimension.weight}%</Mono>
-                </div>
-
-                <div className="flex items-end justify-between gap-2">
-                  <span className="tnum font-mono text-[22px] font-medium leading-none text-slate-12">
-                    {dimension.score}
-                  </span>
-                  <span className={[
-                    'tnum text-[12px]',
-                    dimensionToneValue === 'red'
-                      ? 'text-red-11'
-                      : dimensionToneValue === 'amber'
-                        ? 'text-amber-11'
-                        : dimension.issues
-                          ? 'text-slate-9'
-                          : 'text-jade-11',
-                  ].join(' ')}>
-                    {dimension.issues ? `${dimension.issues} 项待处理` : '已通过'}
-                  </span>
-                </div>
-
-                <Meter value={dimension.score ?? 0} tone={dimensionToneValue} height={2} />
-              </button>
-            )
-          })}
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-slate-11">
+          <span className="whitespace-nowrap">{summary.passed}/{summary.rules} 条通过</span>
+          <span className="whitespace-nowrap">{openCount} 条待处理</span>
         </div>
       </div>
-
-      {activeDimension ? (
-        <div className="flex items-center gap-2 border-t-[0.5px] border-slate-4 bg-slate-1 px-5 py-1.5">
-          <span className="text-[12px] text-slate-9">
-            已按「{scored.find(item => item.key === activeDimension)?.label}」筛选风险队列
-          </span>
-          <button
-            type="button"
-            onClick={() => onSelectDimension?.(null)}
-            className="text-[12px] text-blue-11 underline underline-offset-2 hover:text-blue-12"
-          >
-            取消筛选
-          </button>
-        </div>
-      ) : null}
+      <ul aria-label="评分维度" className="grid list-none grid-cols-2 gap-[0.5px] bg-slate-6 sm:grid-cols-3 xl:grid-cols-6">
+        {dimensions.map(dimension => {
+          const active = activeDimension === dimension.key
+          const score = dimension.score
+          return (
+            <li key={dimension.key} className="min-w-0 bg-white">
+              <button
+                type="button"
+                disabled={score === null}
+                aria-pressed={active}
+                onClick={() => onSelectDimension(active ? null : dimension.key)}
+                className="grid h-full w-full grid-rows-[auto_1fr_auto] gap-1.5 px-3 py-2.5 text-left transition-colors duration-[250ms] ease-out enabled:hover:bg-slate-2 focus-visible:-outline-offset-2 aria-pressed:bg-blue-2 aria-pressed:enabled:hover:bg-blue-3"
+              >
+                <span className="flex items-center justify-between gap-1 text-[12px] font-medium">
+                  {dimension.label}
+                  {active ? <ListFilter size={13} className="shrink-0 text-blue-11" aria-hidden="true" /> : null}
+                </span>
+                <span className="flex flex-wrap items-baseline gap-x-1.5">
+                  <Mono className="text-[15px] font-semibold">{score ?? '—'}</Mono>
+                  <span className="text-[12px] text-slate-11">权重 {dimension.weight}%</span>
+                </span>
+                {score === null ? (
+                  <span className="text-[12px] text-slate-11">无适用条款</span>
+                ) : (
+                  <div className="space-y-1.5">
+                    <Meter value={score} tone={dimensionTone(dimension.state)} height={3} />
+                    <span className="block text-[12px] text-slate-11">{dimension.covered}/{dimension.total} 条通过</span>
+                  </div>
+                )}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }

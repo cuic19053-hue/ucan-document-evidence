@@ -8,7 +8,7 @@ const DOCUMENT_PATH = '/document-evidence'
 
 function App() {
   const [path, setPath] = useState(window.location.pathname)
-  const [apiReady, setApiReady] = useState(false)
+  const [apiReady, setApiReady] = useState<boolean | null>(null)
 
   useEffect(() => {
     const syncPath = () => setPath(window.location.pathname)
@@ -46,9 +46,9 @@ function App() {
   return (
     <div className="theme-document min-h-screen bg-slate-2">
       <a className="skip-link" href="#main-content">跳到主要内容</a>
-      <StudioHeader apiReady={apiReady} onHome={() => navigate('/')} />
+      <StudioHeader apiReady={apiReady} isWorkbench={isDocument} onHome={() => navigate('/')} />
       <main id="main-content">
-        {isDocument ? <DocumentWorkbench /> : <Gallery navigate={navigate} />}
+        {isDocument ? <DocumentWorkbench /> : <Gallery workbenchPath={DOCUMENT_PATH} navigate={navigate} />}
       </main>
     </div>
   )

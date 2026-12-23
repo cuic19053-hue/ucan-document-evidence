@@ -48,6 +48,7 @@ export type FileMeta = {
   size: number
   pageCount: number
   charCount: number
+  sample?: boolean
 }
 
 export type FilesMeta = {
@@ -86,13 +87,6 @@ type DocumentState = {
   dimension: string | null
   status: 'idle' | 'loading' | 'ready' | 'error'
   error: string
-  uploading: 'tender' | 'response' | null
-  uploadError: string
-  reportOpen: boolean
-  reportGenerating: boolean
-  reportUrl: string
-  reportError: string
-  reportFileName: string
   toast: string
   setRun: (payload: Partial<Pick<DocumentState, 'issues' | 'dimensions' | 'overall' | 'recommendation' | 'summary' | 'files'>> & { handledIds?: string[]; resolutionLog?: Record<string, string> }) => void
   setSelected: (id: string) => void
@@ -100,9 +94,6 @@ type DocumentState = {
   setQuery: (query: string) => void
   setDimension: (key: string | null) => void
   setStatus: (status: DocumentState['status'], error?: string) => void
-  setUploading: (kind: 'tender' | 'response' | null) => void
-  setUploadError: (message: string) => void
-  setReport: (patch: Partial<Pick<DocumentState, 'reportOpen' | 'reportGenerating' | 'reportUrl' | 'reportError' | 'reportFileName'>>) => void
   applyIssue: (issue: Issue, handledIds: string[]) => void
   setHandled: (handledIds: string[], resolutionLog?: Record<string, string>) => void
   setToast: (message: string) => void
@@ -123,13 +114,6 @@ export const useDocumentStore = create<DocumentState>(set => ({
   dimension: null,
   status: 'idle',
   error: '',
-  uploading: null,
-  uploadError: '',
-  reportOpen: false,
-  reportGenerating: false,
-  reportUrl: '',
-  reportError: '',
-  reportFileName: 'DOC-QA-04-质检报告.pdf',
   toast: '',
   setRun: payload => set(state => ({
     issues: payload.issues ?? state.issues,
@@ -146,9 +130,6 @@ export const useDocumentStore = create<DocumentState>(set => ({
   setQuery: query => set({ query }),
   setDimension: dimension => set({ dimension }),
   setStatus: (status, error = '') => set({ status, error }),
-  setUploading: uploading => set({ uploading, uploadError: '' }),
-  setUploadError: uploadError => set({ uploadError, uploading: null }),
-  setReport: patch => set(state => ({ ...state, ...patch })),
   applyIssue: (issue, handledIds) => set(state => ({
     issues: state.issues.map(item => item.id === issue.id ? issue : item),
     handledIds,
